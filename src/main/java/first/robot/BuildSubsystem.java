@@ -1,0 +1,89 @@
+package first.robot;
+
+import org.wpilib.framework.RobotBase;
+import org.wpilib.system.RobotController;
+import org.wpilib.telemetry.Telemetry;
+
+import first.robot.subsystems.flywheel.Flywheel;
+import first.robot.subsystems.flywheel.FlywheelConfig;
+import first.robot.subsystems.flywheel.FlywheelIO;
+import first.robot.subsystems.flywheel.FlywheelIOReal;
+import first.robot.subsystems.flywheel.FlywheelIOSim;
+
+/**
+ * Builds the robot's subsystems. It figures out which robot the code is running
+ * on (from the SystemCore serial number) and picks the right config and IO for
+ * that robot. RobotContainer only sees the finished subsystems.
+ */
+public class BuildSubsystem {
+    private static final String ALPHA_SERIAL_NUMBER = "e87b5936b6127978";
+    // TODO: fake serial numbers for now. Replace with the real ones.
+    private static final String BETA_SERIAL_NUMBER = "FAKE-BETA-SERIAL";
+    private static final String COMP_SERIAL_NUMBER = "FAKE-COMP-SERIAL";
+
+    public enum RobotType {
+        ALPHA,
+        BETA,
+        COMP,
+        SIM,
+        UNKNOWN
+    }
+
+    private static RobotType robotType = RobotType.UNKNOWN;
+
+    public BuildSubsystem() {
+        String serialNum = RobotController.getSerialNumber();
+        if (serialNum == null) {
+            serialNum = "";
+        }
+
+        if (RobotBase.isSimulation()) {
+            robotType = RobotType.SIM;
+            serialNum = "simulation";
+        } else if (ALPHA_SERIAL_NUMBER.equalsIgnoreCase(serialNum)) {
+            robotType = RobotType.ALPHA;
+        } else if (BETA_SERIAL_NUMBER.equalsIgnoreCase(serialNum)) {
+            robotType = RobotType.BETA;
+        } else if (COMP_SERIAL_NUMBER.equalsIgnoreCase(serialNum)) {
+            robotType = RobotType.COMP;
+        } else {
+            // Crash on purpose: if we can't tell which robot this is, nothing will work
+            // as expected, and we want to know right away.
+            robotType = RobotType.UNKNOWN;
+            throw new RuntimeException(
+                    "UNKNOWN SERIAL NUMBER (cannot identify robot based on SystemCore). Serial number: "
+                            + serialNum);
+        }
+
+        Telemetry.log("Robot/SerialNumber", serialNum);
+        Telemetry.log("Robot/RobotType", robotType.name());
+    }
+
+    public static RobotType getRobotType() {
+        return robotType;
+    }
+
+    public Flywheel buildFlywheel() {
+        FlywheelConfig config;
+        FlywheelIO io;
+
+        if (robotType == RobotType.SIM) {
+            config = FlywheelConfig.alpha();
+            io = new FlywheelIOSim(config);
+        } else if (robotType == RobotType.ALPHA) {
+            config = FlywheelConfig.alpha();
+            io = new FlywheelIOReal(config);
+        } else if (robotType == RobotType.BETA) {
+            config = FlywheelConfig.beta();
+            io = new FlywheelIOReal(config);
+        } else if (robotType == RobotType.COMP) {
+            // TODO: comp has no config of its own yet, so it uses beta's.
+            config = FlywheelConfig.beta();
+            io = new FlywheelIOReal(config);
+        } else {
+            throw new RuntimeException("Cannot build flywheel for robot type " + robotType);
+        }
+
+        return new Flywheel(io);
+    }
+}

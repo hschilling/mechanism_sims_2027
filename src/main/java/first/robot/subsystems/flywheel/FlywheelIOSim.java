@@ -49,10 +49,9 @@ public class FlywheelIOSim extends FlywheelIOReal {
         double motorRpm = flywheelRpm * this.gearRatio;
         sparkSim.iterate(motorRpm, busVoltage, 0.02);
 
-// 5. (Optional) Simulate battery voltage sag from the flywheel's current draw
+        // 5. (Optional) Simulate battery voltage sag from the flywheel's current draw
         RoboRioSim.setVInVoltage(
-            BatterySim.calculateDefaultBatteryLoadedVoltage(flywheelSim.getCurrentDraw())
-        );
+                BatterySim.calculateDefaultBatteryLoadedVoltage(flywheelSim.getCurrentDraw()));
         // 6. Populate states using the exact same getters as the real robot
         super.updateInputs(inputs);
     }

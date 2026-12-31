@@ -9,16 +9,9 @@ import org.wpilib.command2.Commands;
 import org.wpilib.command2.button.CommandGamepad;
 import org.wpilib.command2.button.CommandXboxController;
 import org.wpilib.command2.button.Trigger;
-import org.wpilib.framework.RobotBase;
 
 import first.robot.Constants.OperatorConstants;
-import first.robot.commands.Autos;
-import first.robot.commands.ExampleCommand;
-import first.robot.subsystems.ExampleSubsystem;
 import first.robot.subsystems.flywheel.Flywheel;
-import first.robot.subsystems.flywheel.FlywheelConfig;
-import first.robot.subsystems.flywheel.FlywheelIOReal;
-import first.robot.subsystems.flywheel.FlywheelIOSim;
 
 /**
  * This class is where the bulk of the robot should be declared. Since
@@ -32,11 +25,7 @@ import first.robot.subsystems.flywheel.FlywheelIOSim;
 public class RobotContainer {
   // The robot's subsystems and commands are defined here...
 
-  private final FlywheelConfig flywheelConfig = FlywheelConfig.alpha();
-  private final Flywheel flywheel = new Flywheel(
-      RobotBase.isSimulation()
-          ? new FlywheelIOSim(flywheelConfig)
-          : new FlywheelIOReal(flywheelConfig));
+  private final Flywheel flywheel;
 
   private final CommandXboxController driverController = new CommandXboxController(
       OperatorConstants.DRIVER_CONTROLLER_PORT);
@@ -45,6 +34,10 @@ public class RobotContainer {
    * The container for the robot. Contains subsystems, OI devices, and commands.
    */
   public RobotContainer() {
+    // BuildSubsystem figures out which robot this is and builds the right subsystems.
+    BuildSubsystem buildSubsystem = new BuildSubsystem();
+    flywheel = buildSubsystem.buildFlywheel();
+
     // Configure the trigger bindings
     configureBindings();
   }
@@ -61,6 +54,7 @@ public class RobotContainer {
    */
   private void configureBindings() {
     driverController.a().whileTrue(flywheel.runVoltageCommand(6.0));
+    driverController.b().whileTrue(flywheel.runVelocityCommand(3500.0));
   }
 
   /**

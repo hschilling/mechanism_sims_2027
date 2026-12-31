@@ -1,31 +1,52 @@
 
 package first.robot.subsystems.flywheel;
 
+import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.system.DCMotor;
 
 public record FlywheelConfig(
-    CANPort canPort,         // SystemCore onboard CAN port (e.g., CANPort.CAN_S0)
-    int canId,
-    DCMotor motor,
-    double gearRatio,        // Motor rotations per 1 flywheel rotation (1.0 = direct drive, 0.5 = 2:1 speed up)
-    double moiKgMetersSq,    // Moment of Inertia (J) from CAD (how "heavy" it is to spin up)
-    SparkMaxConfig sparkConfig
-) {
+        CANPort canPort, // SystemCore onboard CAN port (e.g., CANPort.CAN_S0)
+        int canId,
+        DCMotor motor,
+        double gearRatio, // Motor rotations per 1 flywheel rotation (1.0 = direct drive, 0.5 = 2:1 speed
+                          // up)
+        double moiKgMetersSq, // Moment of Inertia (J) from CAD (how "heavy" it is to spin up)
+        SparkMaxConfig sparkConfig) {
     public static FlywheelConfig alpha() {
         SparkMaxConfig spark = new SparkMaxConfig();
         spark.inverted(false);
         spark.smartCurrentLimit(40);
+        spark.idleMode(SparkBaseConfig.IdleMode.kCoast);
+
+        // Add closed-loop velocity gains to the SparkMaxConfig
+        spark.closedLoop.feedForward.kV(12.0 / 5676.0);
+        spark.closedLoop.p(0.00);
 
         return new FlywheelConfig(
-            CANPort.CAN_S0,     // SystemCore CAN Bus 0
-            20,                 // CAN ID
-            DCMotor.getNEO(1),  // 1 REV NEO motor
-            1.0,                // 1:1 gear ratio
-            0.004,              // Typical single-wheel shooter MOI (kg*m^2)
-            spark
-        );
+                CANPort.CAN_S0, // SystemCore CAN Bus 0
+                20, // CAN ID
+                DCMotor.getNEO(1), // 1 REV NEO motor
+                1.0, // 1:1 gear ratio
+                0.004, // Typical single-wheel shooter MOI (kg*m^2)
+                spark);
     }
-}
 
+    public static FlywheelConfig beta() {
+        SparkMaxConfig spark = new SparkMaxConfig();
+        spark.inverted(true);
+        spark.smartCurrentLimit(40);
+        spark.closedLoop.feedForward.kV(12.0 / 5676.0);
+        spark.closedLoop.p(0.0001);
+
+        return new FlywheelConfig(
+                CANPort.CAN_S0,
+                20,
+                DCMotor.getNEO(2), // Upgraded to 2 NEOs!
+                1.0,
+                0.006, // Slightly heavier flywheel
+                spark);
+    }
+
+}

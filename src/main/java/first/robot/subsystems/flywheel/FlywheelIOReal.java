@@ -6,6 +6,8 @@ import org.wpilib.telemetry.Telemetry;
 import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
+import com.revrobotics.spark.SparkClosedLoopController;
+import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 
@@ -14,6 +16,8 @@ public class FlywheelIOReal implements FlywheelIO {
     protected final SparkMax motor;
     protected final RelativeEncoder encoder;
 
+    protected final SparkClosedLoopController controller;
+
     public FlywheelIOReal(FlywheelConfig config) {
         // REVLib 2027: SparkMax constructor takes a CANPort first
         motor = new SparkMax(config.canPort(), config.canId(), MotorType.kBrushless);
@@ -21,10 +25,11 @@ public class FlywheelIOReal implements FlywheelIO {
 
         // Apply the exact config from FlywheelConfig
         motor.configure(
-            config.sparkConfig(),
-            ResetMode.kResetSafeParameters,
-            PersistMode.kPersistParameters
-        );
+                config.sparkConfig(),
+                ResetMode.kResetSafeParameters,
+                PersistMode.kPersistParameters);
+        controller = motor.getClosedLoopController();
+
     }
 
     @Override
@@ -42,5 +47,12 @@ public class FlywheelIOReal implements FlywheelIO {
         System.out.println("set voltage");
         motor.setVoltage(volts);
     }
-}
 
+
+   @Override
+    public void setVelocityRpm(double targetRpm) {
+        controller.setSetpoint(targetRpm, ControlType.kVelocity);
+    }
+
+
+}

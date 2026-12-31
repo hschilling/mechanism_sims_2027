@@ -14,5 +14,11 @@ public interface FlywheelIO {
 
     /** Runs the flywheel at a raw open-loop voltage (for testing). */
     default void setVoltage(double volts) {}
+
+
+   /** Commands the flywheel to spin at a target velocity in RPM. */
+    default void setVelocityRpm(double targetRpm) {}
+
+
 }
 
