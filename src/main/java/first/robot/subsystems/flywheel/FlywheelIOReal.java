@@ -1,8 +1,6 @@
 
 package first.robot.subsystems.flywheel;
 
-import org.wpilib.telemetry.Telemetry;
-
 import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;

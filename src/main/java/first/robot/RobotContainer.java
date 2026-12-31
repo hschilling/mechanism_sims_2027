@@ -11,6 +11,7 @@ import org.wpilib.command2.button.CommandXboxController;
 import org.wpilib.command2.button.Trigger;
 
 import first.robot.Constants.OperatorConstants;
+import first.robot.subsystems.elevator.Elevator;
 import first.robot.subsystems.flywheel.Flywheel;
 
 /**
@@ -26,6 +27,7 @@ public class RobotContainer {
   // The robot's subsystems and commands are defined here...
 
   private final Flywheel flywheel;
+  private final Elevator elevator;
 
   private final CommandXboxController driverController = new CommandXboxController(
       OperatorConstants.DRIVER_CONTROLLER_PORT);
@@ -34,9 +36,12 @@ public class RobotContainer {
    * The container for the robot. Contains subsystems, OI devices, and commands.
    */
   public RobotContainer() {
-    // BuildSubsystem figures out which robot this is and builds the right subsystems.
+    // BuildSubsystem figures out which robot this is and builds the right
+    // subsystems.
     BuildSubsystem buildSubsystem = new BuildSubsystem();
     flywheel = buildSubsystem.buildFlywheel();
+
+    elevator = buildSubsystem.buildElevator();
 
     // Configure the trigger bindings
     configureBindings();
@@ -53,8 +58,15 @@ public class RobotContainer {
    * org.wpilib.command2.button.CommandJoystick Flight joysticks}.
    */
   private void configureBindings() {
-    driverController.a().whileTrue(flywheel.runVoltageCommand(6.0));
-    driverController.b().whileTrue(flywheel.runVelocityCommand(3500.0));
+    // driverController.a().whileTrue(flywheel.runVoltageCommand(6.0));
+    // driverController.b().whileTrue(flywheel.runVelocityCommand(3500.0));
+
+    // Inside configureBindings():
+    driverController.a().whileTrue(elevator.runVoltageCommand(4.0));
+    driverController.b().whileTrue(elevator.runVoltageCommand(-2.0));
+    driverController.x().onTrue(elevator.goToHeightCommand(1.0)); // Go to 1.0 m
+    driverController.y().onTrue(elevator.goToHeightCommand(0.2)); // Go to 0.2 m
+
   }
 
   /**

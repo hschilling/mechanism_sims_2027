@@ -1,0 +1,94 @@
+
+package first.robot.subsystems.elevator;
+
+import org.wpilib.command2.Command;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.math.trajectory.TrapezoidProfile;
+import org.wpilib.telemetry.Telemetry;
+
+public class Elevator extends SubsystemBase {
+    private final ElevatorIO io;
+    private final ElevatorIO.ElevatorIOStates states = new ElevatorIO.ElevatorIOStates();
+    private final ElevatorVisual visual;
+
+    // Max speed = 1.0 m/s, max acceleration = 2.0 m/s^2
+    private final TrapezoidProfile profile = new TrapezoidProfile(new TrapezoidProfile.Constraints(1.0, 2.0));
+
+    private TrapezoidProfile.State profileGoal = new TrapezoidProfile.State(0.0, 0.0);
+    private TrapezoidProfile.State profileSetpoint = new TrapezoidProfile.State(0.0, 0.0);
+    // Tracks who is currently in charge of the motor:
+    // true -> periodic() steps TrapezoidProfile and sends position setpoints to the
+    // SPARK MAX.
+    // false -> periodic() leaves the motor alone so manual voltage, stop(), or
+    // startup idle stays in control.
+    private boolean closedLoopActive = false;
+
+    public Elevator(ElevatorIO io, double maxHeightMeters) {
+        this.io = io;
+        this.visual = new ElevatorVisual("Elevator/Mechanism", maxHeightMeters);
+    }
+
+    @Override
+    public void periodic() {
+        // 1. Always read sensors, log telemetry, and update the visual—regardless of
+        // control mode.
+        io.updateStates(states);
+
+        // 2. Only run the motion profile and send position setpoints when closed-loop
+        // mode is active.
+        if (closedLoopActive) {
+            // Advance the smooth motion profile by 20 ms and send the intermediate setpoint
+            // to PID
+            profileSetpoint = profile.calculate(0.02, profileSetpoint, profileGoal);
+            io.setPositionMeters(profileSetpoint.position);
+        }
+
+        Telemetry.log("Elevator/PositionMeters", states.positionMeters);
+        Telemetry.log("Elevator/VelocityMetersPerSec", states.velocityMetersPerSec);
+        Telemetry.log("Elevator/GoalMeters", profileGoal.position);
+        Telemetry.log("Elevator/SetpointMeters", profileSetpoint.position);
+        Telemetry.log("Elevator/AppliedVolts", states.appliedVolts);
+        Telemetry.log("Elevator/CurrentAmps", states.currentAmps);
+        Telemetry.log("Elevator/SetpointVelocityMetersPerSec", profileSetpoint.velocity);
+        visual.update(states.positionMeters, profileGoal.position);
+    }
+
+    /**
+     * Runs the elevator at a fixed voltage while held, then stops (pausing
+     * closed-loop control).
+     */
+    public Command runVoltageCommand(double volts) {
+        return startEnd(
+                () -> {
+                    // Turn off closed-loop so periodic() doesn't overwrite our manual voltage 20 ms
+                    // later.
+                    closedLoopActive = false;
+                    io.setVoltage(volts);
+                },
+                () -> {
+                    // Keep closed-loop off when released so periodic() doesn't re-enable the motor.
+                    closedLoopActive = false;
+                    io.setVoltage(0.0);
+                });
+    }
+
+    /**
+     * Smoothly moves the elevator to (and holds) a target height using
+     * TrapezoidProfile + onboard PID.
+     */
+    public Command goToHeightCommand(double meters) {
+        return runOnce(() -> {
+            // If we were previously stopped or in manual voltage mode, sync the profile's
+            // starting state to where the elevator actually is right now so it doesn't
+            // jump.
+            if (!closedLoopActive) {
+                profileSetpoint = new TrapezoidProfile.State(
+                        states.positionMeters,
+                        states.velocityMetersPerSec);
+            }
+            profileGoal = new TrapezoidProfile.State(meters, 0.0);
+            closedLoopActive = true;
+        });
+    }
+
+}

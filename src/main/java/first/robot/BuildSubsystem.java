@@ -10,6 +10,12 @@ import first.robot.subsystems.flywheel.FlywheelIO;
 import first.robot.subsystems.flywheel.FlywheelIOReal;
 import first.robot.subsystems.flywheel.FlywheelIOSim;
 
+import first.robot.subsystems.elevator.Elevator;
+import first.robot.subsystems.elevator.ElevatorConfig;
+import first.robot.subsystems.elevator.ElevatorIO;
+import first.robot.subsystems.elevator.ElevatorIOReal;
+import first.robot.subsystems.elevator.ElevatorIOSim;
+
 /**
  * Builds the robot's subsystems. It figures out which robot the code is running
  * on (from the SystemCore serial number) and picks the right config and IO for
@@ -85,5 +91,29 @@ public class BuildSubsystem {
         }
 
         return new Flywheel(io);
+    }
+
+    public Elevator buildElevator() {
+        ElevatorConfig config;
+        ElevatorIO io;
+
+        if (robotType == RobotType.SIM) {
+            config = ElevatorConfig.alpha();
+            io = new ElevatorIOSim(config);
+        } else if (robotType == RobotType.ALPHA) {
+            config = ElevatorConfig.alpha();
+            io = new ElevatorIOReal(config);
+        } else if (robotType == RobotType.BETA) {
+            config = ElevatorConfig.beta();
+            io = new ElevatorIOReal(config);
+        } else if (robotType == RobotType.COMP) {
+            // TODO: comp has no config of its own yet, so it uses beta's.
+            config = ElevatorConfig.beta();
+            io = new ElevatorIOReal(config);
+        } else {
+            throw new RuntimeException("Cannot build elevator for robot type " + robotType);
+        }
+
+        return new Elevator(io, config.maxHeightMeters());
     }
 }
