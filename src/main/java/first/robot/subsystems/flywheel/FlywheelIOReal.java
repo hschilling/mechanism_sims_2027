@@ -37,9 +37,6 @@ public class FlywheelIOReal implements FlywheelIO {
         inputs.velocityRpm = encoder.getVelocity().get();
         inputs.appliedVolts = motor.getAppliedOutput().get() * motor.getBusVoltage().get();
         inputs.currentAmps = motor.getOutputCurrent().get();
-
-        Telemetry.log("motor.getAppliedOutput()", motor.getAppliedOutput().get());
-        Telemetry.log("motor.getBusVoltage()", motor.getBusVoltage().get());
     }
 
     @Override
