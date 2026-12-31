@@ -9,7 +9,11 @@ import first.robot.subsystems.flywheel.FlywheelConfig;
 import first.robot.subsystems.flywheel.FlywheelIO;
 import first.robot.subsystems.flywheel.FlywheelIOReal;
 import first.robot.subsystems.flywheel.FlywheelIOSim;
-
+import first.robot.subsystems.arm.Arm;
+import first.robot.subsystems.arm.ArmConfig;
+import first.robot.subsystems.arm.ArmIO;
+import first.robot.subsystems.arm.ArmIOReal;
+import first.robot.subsystems.arm.ArmIOSim;
 import first.robot.subsystems.elevator.Elevator;
 import first.robot.subsystems.elevator.ElevatorConfig;
 import first.robot.subsystems.elevator.ElevatorIO;
@@ -116,4 +120,28 @@ public class BuildSubsystem {
 
         return new Elevator(io, config.maxHeightMeters());
     }
+
+        public Arm buildArm() {
+        ArmConfig config;
+        ArmIO io;
+
+        if (robotType == RobotType.SIM) {
+            config = ArmConfig.alpha();
+            io = new ArmIOSim(config);
+        } else if (robotType == RobotType.ALPHA) {
+            config = ArmConfig.alpha();
+            io = new ArmIOReal(config);
+        } else if (robotType == RobotType.BETA) {
+            config = ArmConfig.beta();
+            io = new ArmIOReal(config);
+        } else if (robotType == RobotType.COMP) {
+            config = ArmConfig.beta();
+            io = new ArmIOReal(config);
+        } else {
+            throw new RuntimeException("Cannot build arm for robot type " + robotType);
+        }
+
+        return new Arm(io, config.armLengthMeters());
+    }
+
 }

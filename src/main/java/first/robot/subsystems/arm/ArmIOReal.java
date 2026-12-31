@@ -1,0 +1,69 @@
+
+package first.robot.subsystems.arm;
+
+import com.revrobotics.PersistMode;
+import com.revrobotics.RelativeEncoder;
+import com.revrobotics.ResetMode;
+import com.revrobotics.spark.ClosedLoopSlot;
+import com.revrobotics.spark.SparkClosedLoopController;
+import com.revrobotics.spark.SparkClosedLoopController.ArbFFUnits;
+import com.revrobotics.spark.SparkLowLevel.ControlType;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.SparkMax;
+
+public class ArmIOReal implements ArmIO {
+    protected final ArmConfig config;
+    protected final SparkMax motor;
+    protected final RelativeEncoder encoder;
+    protected final SparkClosedLoopController controller;
+
+    public ArmIOReal(ArmConfig config) {
+        this.config = config;
+        motor = new SparkMax(config.canPort(), config.canId(), MotorType.kBrushless);
+        encoder = motor.getEncoder();
+        controller = motor.getClosedLoopController();
+
+        motor.configure(
+                config.sparkConfig(),
+                ResetMode.kResetSafeParameters,
+                PersistMode.kPersistParameters);
+
+        // Assume the arm starts resting on the bottom hard stop (0.0 rad = horizontal)
+        resetPosition(config.minAngleRadians());
+    }
+
+    @Override
+    public void updateStates(ArmIOStates states) {
+        double radPerRot = config.radiansPerMotorRotation();
+
+        states.positionRadians = encoder.getPosition().get() * radPerRot;
+        states.velocityRadPerSec = (encoder.getVelocity().get() / 60.0) * radPerRot;
+        states.appliedVolts = motor.getAppliedOutput().get() * motor.getBusVoltage().get();
+        states.currentAmps = motor.getOutputCurrent().get();
+    }
+
+    @Override
+    public void setVoltage(double volts) {
+        motor.setVoltage(volts);
+    }
+
+    @Override
+    public void resetPosition(double positionRadians) {
+        double rotations = positionRadians * config.motorRotationsPerRadian();
+        encoder.setPosition(rotations);
+    }
+
+@Override
+public void setPositionRadians(double targetRadians) {
+    double targetRotations = targetRadians * config.motorRotationsPerRadian();
+    double currentRadians = encoder.getPosition().get() * config.radiansPerMotorRotation();
+    double arbFeedforwardVolts = config.kGVolts() * Math.cos(currentRadians);
+
+    controller.setSetpoint(
+            targetRotations,
+            ControlType.kPosition,
+            ClosedLoopSlot.kSlot0,
+            arbFeedforwardVolts,
+            ArbFFUnits.kVoltage);
+}
+}

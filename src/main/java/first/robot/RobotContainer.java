@@ -9,8 +9,10 @@ import org.wpilib.command2.Commands;
 import org.wpilib.command2.button.CommandGamepad;
 import org.wpilib.command2.button.CommandXboxController;
 import org.wpilib.command2.button.Trigger;
+import org.wpilib.math.util.Units;
 
 import first.robot.Constants.OperatorConstants;
+import first.robot.subsystems.arm.Arm;
 import first.robot.subsystems.elevator.Elevator;
 import first.robot.subsystems.flywheel.Flywheel;
 
@@ -28,6 +30,7 @@ public class RobotContainer {
 
   private final Flywheel flywheel;
   private final Elevator elevator;
+  private final Arm arm;
 
   private final CommandXboxController driverController = new CommandXboxController(
       OperatorConstants.DRIVER_CONTROLLER_PORT);
@@ -42,6 +45,7 @@ public class RobotContainer {
     flywheel = buildSubsystem.buildFlywheel();
 
     elevator = buildSubsystem.buildElevator();
+    arm = buildSubsystem.buildArm();
 
     // Configure the trigger bindings
     configureBindings();
@@ -62,10 +66,17 @@ public class RobotContainer {
     // driverController.b().whileTrue(flywheel.runVelocityCommand(3500.0));
 
     // Inside configureBindings():
-    driverController.a().whileTrue(elevator.runVoltageCommand(4.0));
-    driverController.b().whileTrue(elevator.runVoltageCommand(-2.0));
-    driverController.x().onTrue(elevator.goToHeightCommand(1.0)); // Go to 1.0 m
-    driverController.y().onTrue(elevator.goToHeightCommand(0.2)); // Go to 0.2 m
+    // // driverController.a().whileTrue(elevator.runVoltageCommand(4.0));
+    // // driverController.b().whileTrue(elevator.runVoltageCommand(-2.0));
+    // driverController.x().onTrue(elevator.goToHeightCommand(1.0)); // Go to 1.0 m
+    // driverController.y().onTrue(elevator.goToHeightCommand(0.2)); // Go to 0.2 m
+
+    // Inside configureBindings():
+    driverController.a().whileTrue(arm.runVoltageCommand(3.0));
+    driverController.b().whileTrue(arm.runVoltageCommand(-2.0));
+
+    driverController.x().onTrue(arm.goToAngleCommand(Units.degreesToRadians(30.0))); // 30 deg (heavy gravity!)
+    driverController.y().onTrue(arm.goToAngleCommand(Units.degreesToRadians(90.0))); // 90 deg (zero gravity!)
 
   }
 
