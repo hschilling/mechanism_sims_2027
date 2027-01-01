@@ -24,7 +24,7 @@ public class ElevatorIOSim extends ElevatorIOSpark {
                         config.minHeightMeters(),
                         config.maxHeightMeters(),
                         true, // Simulate gravity!
-                        0.0 // Starting height (meters)
+                        config.minHeightMeters() // Starting height (meters)
                         );
     }
 

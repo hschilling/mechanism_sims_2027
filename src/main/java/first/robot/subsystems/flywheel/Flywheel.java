@@ -33,6 +33,14 @@ public class Flywheel extends SubsystemBase {
         return startEnd(() -> io.setVoltage(volts), () -> io.setVoltage(0.0));
     }
 
+    /** True when a target speed is set and the flywheel is within tolerance of it. */
+    public boolean atSpeed() {
+        return targetRpm > 0.0
+                && Math.abs(states.velocityRpm - targetRpm)
+                        <= FlywheelVisual.AT_SPEED_TOLERANCE_RPM;
+    }
+
+    /** Spins up to the target RPM and holds it while the command runs; stops when it ends. */
     public Command runVelocityCommand(double rpm) {
         return startEnd(
                 () -> {

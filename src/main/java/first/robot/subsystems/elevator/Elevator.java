@@ -2,11 +2,15 @@ package first.robot.subsystems.elevator;
 
 import first.robot.Constants;
 import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.telemetry.Telemetry;
 
 public class Elevator extends SubsystemBase {
+    // atGoal() is true when the elevator is within 2 cm of its goal
+    private static final double AT_GOAL_TOLERANCE_METERS = 0.02;
+
     private final ElevatorIO io;
     private final ElevatorIO.ElevatorIOStates states = new ElevatorIO.ElevatorIOStates();
     private final ElevatorVisual visual;
@@ -74,9 +78,26 @@ public class Elevator extends SubsystemBase {
                 });
     }
 
+    /** True when closed-loop control is on and the elevator is within tolerance of its goal. */
+    public boolean atGoal() {
+        return closedLoopActive
+                && Math.abs(states.positionMeters - profileGoal.position)
+                        <= AT_GOAL_TOLERANCE_METERS;
+    }
+
+    /**
+     * Like {@link #goToHeightCommand}, but the command ENDS once the elevator reaches the target,
+     * so it can be chained (for example "raise the elevator, then shoot"). The elevator keeps
+     * holding the height after the command ends.
+     */
+    public Command goToHeightAndWaitCommand(double meters) {
+        return goToHeightCommand(meters).andThen(Commands.waitUntil(this::atGoal));
+    }
+
     /**
      * Smoothly moves the elevator to (and holds) a target height using TrapezoidProfile + onboard
-     * PID.
+     * PID. Ends immediately; use {@link #goToHeightAndWaitCommand} to wait for the elevator to
+     * arrive.
      */
     public Command goToHeightCommand(double meters) {
         return runOnce(

@@ -11,7 +11,7 @@ import org.wpilib.util.Color8Bit;
 public class FlywheelVisual {
     private static final double MAX_DISPLAY_RPM = 6000.0;
     private static final double MAX_BAR_HEIGHT = 2.4;
-    private static final double AT_SETPOINT_TOLERANCE_RPM = 50.0;
+    static final double AT_SPEED_TOLERANCE_RPM = 50.0;
 
     private static final Color8Bit COLOR_TARGET = new Color8Bit(Color.YELLOW);
     private static final Color8Bit COLOR_RAMPING = new Color8Bit(Color.DEEP_SKY_BLUE);
@@ -59,7 +59,7 @@ public class FlywheelVisual {
 
         // Highlight Actual bar green when up to speed
         boolean atSpeed =
-                targetRpm > 0.0 && Math.abs(actualRpm - targetRpm) <= AT_SETPOINT_TOLERANCE_RPM;
+                targetRpm > 0.0 && Math.abs(actualRpm - targetRpm) <= AT_SPEED_TOLERANCE_RPM;
         if (atSpeed) {
             actualBar.setColor(COLOR_AT_SPEED);
         } else {

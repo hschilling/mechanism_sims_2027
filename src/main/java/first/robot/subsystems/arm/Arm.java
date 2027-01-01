@@ -2,12 +2,16 @@ package first.robot.subsystems.arm;
 
 import first.robot.Constants;
 import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.math.util.Units;
 import org.wpilib.telemetry.Telemetry;
 
 public class Arm extends SubsystemBase {
+    // atGoal() is true when the arm is within 2 degrees of its goal
+    private static final double AT_GOAL_TOLERANCE_RADIANS = Units.degreesToRadians(2.0);
+
     private final ArmIO io;
     private final ArmIO.ArmIOStates states = new ArmIO.ArmIOStates();
     private final ArmVisual visual;
@@ -68,8 +72,25 @@ public class Arm extends SubsystemBase {
                 });
     }
 
+    /** True when closed-loop control is on and the arm is within tolerance of its goal angle. */
+    public boolean atGoal() {
+        return closedLoopActive
+                && Math.abs(states.positionRadians - profileGoal.position)
+                        <= AT_GOAL_TOLERANCE_RADIANS;
+    }
+
+    /**
+     * Like {@link #goToAngleCommand}, but the command ENDS once the arm reaches the target, so it
+     * can be chained (for example "raise the arm, then shoot"). The arm keeps holding the angle
+     * after the command ends.
+     */
+    public Command goToAngleAndWaitCommand(double targetRadians) {
+        return goToAngleCommand(targetRadians).andThen(Commands.waitUntil(this::atGoal));
+    }
+
     /**
      * Smoothly moves the arm to (and holds) a target angle using TrapezoidProfile + onboard PID.
+     * Ends immediately; use {@link #goToAngleAndWaitCommand} to wait for the arm to arrive.
      */
     public Command goToAngleCommand(double targetRadians) {
         return runOnce(
