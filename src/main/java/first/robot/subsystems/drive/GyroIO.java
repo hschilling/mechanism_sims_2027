@@ -13,8 +13,8 @@ public interface GyroIO {
         public double yawVelocityRadPerSec = 0.0;
     }
 
-    public default void updateStates(GyroIOStates states) {}
+    public void updateStates(GyroIOStates states);
 
     /** Sets the current yaw to zero. */
-    public default void resetYaw() {}
+    public void resetYaw();
 }

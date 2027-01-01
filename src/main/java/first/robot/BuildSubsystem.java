@@ -9,6 +9,7 @@ import first.robot.subsystems.arm.ArmIOSpark;
 import first.robot.subsystems.drive.Drive;
 import first.robot.subsystems.drive.DriveConfig;
 import first.robot.subsystems.drive.GyroIO;
+import first.robot.subsystems.drive.GyroIONone;
 import first.robot.subsystems.drive.GyroIOOnboardIMU;
 import first.robot.subsystems.drive.SwerveModule;
 import first.robot.subsystems.drive.SwerveModuleConfig;
@@ -168,7 +169,7 @@ public class BuildSubsystem {
             config = DriveConfig.alpha();
             // No gyro in sim. The empty GyroIO reports connected = false, so Drive
             // estimates the heading from the module movement.
-            gyroIO = new GyroIO() {};
+            gyroIO = new GyroIONone();
         } else if (robotType == RobotType.ALPHA) {
             config = DriveConfig.alpha();
             gyroIO = new GyroIOOnboardIMU(config.gyroReversed());

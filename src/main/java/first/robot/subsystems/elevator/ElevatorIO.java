@@ -9,14 +9,14 @@ public interface ElevatorIO {
     }
 
     /** Updates the states object with the latest sensor readings. */
-    default void updateStates(ElevatorIOStates states) {}
+    void updateStates(ElevatorIOStates states);
 
     /** Runs the elevator at a raw open-loop voltage (for testing). */
-    default void setVoltage(double volts) {}
+    void setVoltage(double volts);
 
     /** Commands the elevator to hold a target height in meters. */
-    default void setPositionMeters(double targetMeters) {}
+    void setPositionMeters(double targetMeters);
 
     // In ElevatorIO.java
-    default void resetPosition(double positionMeters) {}
+    void resetPosition(double positionMeters);
 }
