@@ -6,13 +6,16 @@ package first.robot;
 
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
+import org.wpilib.command2.RunCommand;
 import org.wpilib.command2.button.CommandGamepad;
 import org.wpilib.command2.button.CommandXboxController;
 import org.wpilib.command2.button.Trigger;
+import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.util.Units;
 
 import first.robot.Constants.OperatorConstants;
 import first.robot.subsystems.arm.Arm;
+import first.robot.subsystems.drive.Drive;
 import first.robot.subsystems.elevator.Elevator;
 import first.robot.subsystems.flywheel.Flywheel;
 
@@ -31,14 +34,19 @@ public class RobotContainer {
   private final Flywheel flywheel;
   private final Elevator elevator;
   private final Arm arm;
+  private final Drive drive = new Drive();
 
   private final CommandXboxController driverController = new CommandXboxController(
       OperatorConstants.DRIVER_CONTROLLER_PORT);
+  // The robot's main loop period in seconds, used to discretize drive commands
+  private final double m_period;
 
   /**
    * The container for the robot. Contains subsystems, OI devices, and commands.
    */
-  public RobotContainer() {
+  public RobotContainer(double period) {
+        m_period = period;
+
     // BuildSubsystem figures out which robot this is and builds the right
     // subsystems.
     BuildSubsystem buildSubsystem = new BuildSubsystem();
@@ -49,6 +57,8 @@ public class RobotContainer {
 
     // Configure the trigger bindings
     configureBindings();
+
+    defaultCommands();
   }
 
   /**
@@ -80,6 +90,20 @@ public class RobotContainer {
 
   }
 
+  private void defaultCommands(){
+        drive.setDefaultCommand(
+        // The left stick controls translation of the robot.
+        // Turning is controlled by the X axis of the right stick.
+        new RunCommand(
+            () -> drive.drive(
+                -MathUtil.applyDeadband(driverController.getLeftY(), OperatorConstants.kDriveDeadband),
+                -MathUtil.applyDeadband(driverController.getLeftX(), OperatorConstants.kDriveDeadband),
+                -MathUtil.applyDeadband(driverController.getRightX(), OperatorConstants.kDriveDeadband),
+                true,
+                m_period),
+            drive));
+
+  }
   /**
    * Use this to pass the autonomous command to the main {@link Robot} class.
    *
