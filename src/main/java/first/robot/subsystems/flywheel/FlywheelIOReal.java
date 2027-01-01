@@ -9,12 +9,15 @@ import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 
+import first.robot.util.SparkFollowers;
+
 public class FlywheelIOReal implements FlywheelIO {
-    // 'protected' so FlywheelIOSim can access them in Step 3!
     protected final SparkMax motor;
     protected final RelativeEncoder encoder;
 
     protected final SparkClosedLoopController controller;
+    // Second motor that copies the leader's output, or null if there is only one
+    protected final SparkMax followerMotor;
 
     public FlywheelIOReal(FlywheelConfig config) {
         // REVLib 2027: SparkMax constructor takes a CANPort first
@@ -28,18 +31,24 @@ public class FlywheelIOReal implements FlywheelIO {
                 PersistMode.kPersistParameters);
         controller = motor.getClosedLoopController();
 
+        followerMotor = SparkFollowers.createFollower(
+                config.canPort(), config.followerCanId(), motor,
+                config.sparkConfig(), config.followerInverted());
     }
 
     @Override
     public void updateStates(FlywheelIOStates states) {
         states.velocityRpm = encoder.getVelocity().get();
         states.appliedVolts = motor.getAppliedOutput().get() * motor.getBusVoltage().get();
+        // Total current for the mechanism: leader plus follower (if there is one)
         states.currentAmps = motor.getOutputCurrent().get();
+        if (followerMotor != null) {
+            states.currentAmps += followerMotor.getOutputCurrent().get();
+        }
     }
 
     @Override
     public void setVoltage(double volts) {
-        System.out.println("set voltage");
         motor.setVoltage(volts);
     }
 

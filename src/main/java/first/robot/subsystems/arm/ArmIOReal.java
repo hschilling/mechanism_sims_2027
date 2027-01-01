@@ -11,11 +11,15 @@ import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 
+import first.robot.util.SparkFollowers;
+
 public class ArmIOReal implements ArmIO {
     protected final ArmConfig config;
     protected final SparkMax motor;
     protected final RelativeEncoder encoder;
     protected final SparkClosedLoopController controller;
+    // Second motor that copies the leader's output, or null if there is only one
+    protected final SparkMax followerMotor;
 
     public ArmIOReal(ArmConfig config) {
         this.config = config;
@@ -28,6 +32,10 @@ public class ArmIOReal implements ArmIO {
                 ResetMode.kResetSafeParameters,
                 PersistMode.kPersistParameters);
 
+        followerMotor = SparkFollowers.createFollower(
+                config.canPort(), config.followerCanId(), motor,
+                config.sparkConfig(), config.followerInverted());
+
         // Assume the arm starts resting on the bottom hard stop (0.0 rad = horizontal)
         resetPosition(config.minAngleRadians());
     }
@@ -39,7 +47,11 @@ public class ArmIOReal implements ArmIO {
         states.positionRadians = encoder.getPosition().get() * radPerRot;
         states.velocityRadPerSec = (encoder.getVelocity().get() / 60.0) * radPerRot;
         states.appliedVolts = motor.getAppliedOutput().get() * motor.getBusVoltage().get();
+        // Total current for the mechanism: leader plus follower (if there is one)
         states.currentAmps = motor.getOutputCurrent().get();
+        if (followerMotor != null) {
+            states.currentAmps += followerMotor.getOutputCurrent().get();
+        }
     }
 
     @Override

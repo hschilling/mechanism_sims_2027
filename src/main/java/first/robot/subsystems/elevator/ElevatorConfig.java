@@ -10,8 +10,10 @@ import first.robot.Constants.CanIDs;
 
 public record ElevatorConfig(
         CANPort canPort,
-        int canId,
-        DCMotor motor,
+        int canId, // Leader motor CAN ID
+        int followerCanId, // Second motor CAN ID, or CanIDs.NO_FOLLOWER if there is only one motor
+        boolean followerInverted, // true if the follower must spin OPPOSITE the leader
+        DCMotor motor, // Motor type AND count: getNEO(1) with no follower, getNEO(2) with one
         double gearRatio, // Motor rotations per 1 drum rotation (e.g., 10.0 = 10:1 reduction)
         double carriageMassKg, // Weight of the moving carriage/stages in kg
         double drumRadiusMeters, // Radius of the sprocket/pulley winding the chain/rope
@@ -50,6 +52,8 @@ public record ElevatorConfig(
         return new ElevatorConfig(
                 CANPort.CAN_S0,
                 CanIDs.ELEVATOR_CANID,
+                CanIDs.NO_FOLLOWER, // one motor, no follower
+                false,
                 DCMotor.getNEO(1), // 1 REV NEO motor
                 gearRatio,
                 5.0, // 5 kg (~11 lb) carriage
@@ -76,6 +80,8 @@ public record ElevatorConfig(
         return new ElevatorConfig(
             CANPort.CAN_S0,
             CanIDs.ELEVATOR_CANID,
+            CanIDs.ELEVATOR_FOLLOWER_CANID, // second NEO follows the first
+            false,              // TODO: set to match how the motors are mounted
             DCMotor.getNEO(2),  // Upgraded to 2 NEOs!
             gearRatio,
             7.0,                // Heavier 7 kg carriage

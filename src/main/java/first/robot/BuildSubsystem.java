@@ -20,13 +20,15 @@ import first.robot.subsystems.elevator.ElevatorIO;
 import first.robot.subsystems.elevator.ElevatorIOReal;
 import first.robot.subsystems.elevator.ElevatorIOSim;
 import first.robot.Constants.DriveConstants;
+import first.robot.Constants.SwerveSimConstants;
 import first.robot.subsystems.drive.Drive;
 import first.robot.subsystems.drive.GyroIO;
 import first.robot.subsystems.drive.GyroIOOnboardIMU;
 import first.robot.subsystems.drive.SwerveModule;
 import first.robot.subsystems.drive.SwerveModuleConfig;
 import first.robot.subsystems.drive.SwerveModuleIO;
-import first.robot.subsystems.drive.SwerveModuleIOSim;
+import first.robot.subsystems.drive.SwerveModuleIOSparkSim;
+import first.robot.subsystems.drive.SwerveModuleIOWpilibSim;
 import first.robot.subsystems.drive.SwerveModuleIOSpark;
 
 /**
@@ -155,7 +157,7 @@ public class BuildSubsystem {
 
     /**
      * Builds the swerve drive: four SwerveModules plus a gyro. Each
-     * SwerveModule wraps a SwerveModuleIO, which is SwerveModuleIOSim in
+     * SwerveModule wraps a SwerveModuleIO, which is SwerveModuleIOWpilibSim in
      * simulation and SwerveModuleIOSpark on a real robot. Same idea as
      * buildDriveSubsystem() in the main 2027 repo's SubsystemFactory.
      */
@@ -193,13 +195,18 @@ public class BuildSubsystem {
                 gyroIO);
     }
 
-    /** Wraps the right SwerveModuleIO (sim or real) for this robot in a SwerveModule. */
+    /**
+     * Wraps the right SwerveModuleIO for this robot in a SwerveModule. In sim,
+     * SwerveSimConstants.kUseRevSparkSim picks which simulation to use.
+     */
     private SwerveModule buildSwerveModule(SwerveModuleConfig config, String name) {
         SwerveModuleIO io;
-        if (robotType == RobotType.SIM) {
-            io = new SwerveModuleIOSim(config);
-        } else {
+        if (robotType != RobotType.SIM) {
             io = new SwerveModuleIOSpark(config);
+        } else if (SwerveSimConstants.kUseRevSparkSim) {
+            io = new SwerveModuleIOSparkSim(config);
+        } else {
+            io = new SwerveModuleIOWpilibSim(config);
         }
         return new SwerveModule(io, name);
     }

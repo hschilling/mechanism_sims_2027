@@ -9,11 +9,15 @@ import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 
+import first.robot.util.SparkFollowers;
+
 public class ElevatorIOReal implements ElevatorIO {
     protected final ElevatorConfig config;
     protected final SparkMax motor;
     protected final RelativeEncoder encoder;
     protected final SparkClosedLoopController controller;
+    // Second motor that copies the leader's output, or null if there is only one
+    protected final SparkMax followerMotor;
 
     public ElevatorIOReal(ElevatorConfig config) {
         this.config = config;
@@ -25,8 +29,12 @@ public class ElevatorIOReal implements ElevatorIO {
                 ResetMode.kResetSafeParameters,
                 PersistMode.kPersistParameters);
         controller = motor.getClosedLoopController();
+
+        followerMotor = SparkFollowers.createFollower(
+                config.canPort(), config.followerCanId(), motor,
+                config.sparkConfig(), config.followerInverted());
         // Assume the elevator starts resting on the bottom hard stop
-        resetPosition(0.0);
+        resetPosition(config.minHeightMeters());
     }
 
     @Override
@@ -38,7 +46,11 @@ public class ElevatorIOReal implements ElevatorIO {
         states.positionMeters = encoder.getPosition().get() * metersPerRot;
         states.velocityMetersPerSec = (encoder.getVelocity().get() / 60.0) * metersPerRot;
         states.appliedVolts = motor.getAppliedOutput().get() * motor.getBusVoltage().get();
+        // Total current for the mechanism: leader plus follower (if there is one)
         states.currentAmps = motor.getOutputCurrent().get();
+        if (followerMotor != null) {
+            states.currentAmps += followerMotor.getOutputCurrent().get();
+        }
     }
 
     @Override

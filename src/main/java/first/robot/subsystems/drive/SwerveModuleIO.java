@@ -11,7 +11,9 @@ package first.robot.subsystems.drive;
  *                              optimize, cosine scaling, telemetry
  *       SwerveModuleIO       - THIS interface: "talk to the motors"
  *         SwerveModuleIOSpark  real robot (SPARK Flex drive, SPARK MAX turn)
- *         SwerveModuleIOSim    simulation (WPILib DCMotorSim physics)
+ *         SwerveModuleIOSparkSim  sim: real SPARK code in REV's SPARK simulator
+ *         SwerveModuleIOWpilibSim sim: WPILib-only physics and PID
+ *         (pick a sim with SwerveSimConstants.kUseRevSparkSim)
  * </pre>
  *
  * This is the same pattern as SwerveModule / SwerveModuleIO in the team's
@@ -32,7 +34,7 @@ package first.robot.subsystems.drive;
  * <li>voltage: volts, current: amps</li>
  * </ul>
  * Each implementation does its own conversion. For example, SwerveModuleIOSpark
- * turns motor RPM into m/s and SwerveModuleIOSim turns wheel rad/s into m/s.
+ * turns motor RPM into m/s and SwerveModuleIOWpilibSim turns wheel rad/s into m/s.
  */
 public interface SwerveModuleIO {
 

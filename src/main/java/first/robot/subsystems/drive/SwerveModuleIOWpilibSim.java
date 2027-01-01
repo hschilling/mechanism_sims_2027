@@ -19,9 +19,17 @@ import first.robot.Constants.ModuleConstants;
 import first.robot.Constants.SwerveSimConstants;
 
 /**
- * Simulation implementation of {@link SwerveModuleIO}, built on WPILib
- * DCMotorSim
- * physics. The real-robot version is {@link SwerveModuleIOSpark}.
+ * Simulation implementation of {@link SwerveModuleIO} that uses ONLY WPILib:
+ * DCMotorSim physics and WPILib PIDControllers. The real-robot version is
+ * {@link SwerveModuleIOSpark}.
+ *
+ * <p>
+ * This is the ALTERNATIVE sim. The recommended one is
+ * {@link SwerveModuleIOSparkSim}, which runs the real SPARK code and gains in
+ * REV's SPARK simulator (same pattern as the arm, elevator, and flywheel).
+ * This class does not run the real SPARK config; it uses its own sim-only
+ * gains from {@code SwerveSimConstants}. Pick one with
+ * {@code SwerveSimConstants.kUseRevSparkSim}.
  *
  * <p>
  * The SPARKs run their PID loops on the motor controller. The sim has no
@@ -43,7 +51,7 @@ import first.robot.Constants.SwerveSimConstants;
  * kTurningEncoderPositionFactor). They convert SPARK native units and are only
  * correct in SwerveModuleIOSpark.
  */
-public class SwerveModuleIOSim implements SwerveModuleIO {
+public class SwerveModuleIOWpilibSim implements SwerveModuleIO {
     // Wheel radius in meters. Converts wheel radians <-> meters:
     // meters = wheelRadians * WHEEL_RADIUS_METERS
     // m/s = wheelRadPerSec * WHEEL_RADIUS_METERS
@@ -71,7 +79,7 @@ public class SwerveModuleIOSim implements SwerveModuleIO {
     private double driveAppliedVolts = 0.0;
     private double turnAppliedVolts = 0.0;
 
-    public SwerveModuleIOSim(SwerveModuleConfig config) {
+    public SwerveModuleIOWpilibSim(SwerveModuleConfig config) {
         this.config = config;
 
         // Drive: NEO Vortex. Arguments: motor, moment of inertia (kg*m^2), gear

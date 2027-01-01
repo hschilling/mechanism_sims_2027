@@ -12,8 +12,10 @@ import org.wpilib.simulation.SingleJointedArmSim;
 
 public record ArmConfig(
     CANPort canPort,
-    int canId,
-    DCMotor motor,
+    int canId,                // Leader motor CAN ID
+    int followerCanId,        // Second motor CAN ID, or CanIDs.NO_FOLLOWER if there is only one motor
+    boolean followerInverted, // true if the follower must spin OPPOSITE the leader
+    DCMotor motor,            // Motor type AND count: getNEO(1) with no follower, getNEO(2) with one
     double gearRatio,         // Motor rotations per 1 arm rotation (e.g., 50.0 = 50:1)
     double armLengthMeters,   // Pivot to tip length in meters
     double armMassKg,         // Mass of the arm in kg
@@ -43,7 +45,6 @@ public record ArmConfig(
         spark.inverted(false);
         spark.smartCurrentLimit(40);
 
-       // Step 7: Gentle P-only control (no gravity feedforward yet!)
         spark.closedLoop.p(0.02);
 
        // Stop motor output automatically within 5 degrees of the hard stops
@@ -55,7 +56,9 @@ public record ArmConfig(
 
         return new ArmConfig(
             CANPort.CAN_S0,
-            CanIDs.ARM_CANID,                           // CAN ID (Flywheel=20, Elevator=21, Arm=22)
+            CanIDs.ARM_CANID,
+            CanIDs.NO_FOLLOWER,           // one motor, no follower
+            false,
             DCMotor.getNEO(1),            // 1 REV NEO motor
             gearRatio,
             armLengthMeters,
@@ -86,6 +89,8 @@ public record ArmConfig(
         return new ArmConfig(
             CANPort.CAN_S0,
             CanIDs.ARM_CANID,
+            CanIDs.ARM_FOLLOWER_CANID,    // second NEO follows the first
+            false,                        // TODO: set to match how the motors are mounted
             DCMotor.getNEO(2), // 2 NEOs!
             gearRatio,
             armLengthMeters,

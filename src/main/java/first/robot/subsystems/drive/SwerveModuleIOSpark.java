@@ -19,8 +19,9 @@ import first.robot.Constants.ModuleConstants;
 /**
  * Real-robot implementation of {@link SwerveModuleIO} for a REV MAXSwerve module:
  * SPARK Flex + NEO Vortex for drive, SPARK MAX + NEO 550 for turn, and a
- * Through Bore absolute encoder on the turn SPARK. The sim version is
- * {@link SwerveModuleIOSim}.
+ * Through Bore absolute encoder on the turn SPARK. The sim versions are
+ * {@link SwerveModuleIOSparkSim} (extends this class and runs it in REV's
+ * SPARK simulator) and {@link SwerveModuleIOWpilibSim} (WPILib only).
  *
  * <h2>Units</h2>
  * {@link SwerveModuleConfig} does not set SPARK conversion factors, so the SPARKs
@@ -40,8 +41,9 @@ import first.robot.Constants.ModuleConstants;
  * </ul>
  */
 public class SwerveModuleIOSpark implements SwerveModuleIO {
-  private final SparkFlex m_drivingSpark;
-  private final SparkMax m_turningSpark;
+  // protected so SwerveModuleIOSparkSim can wrap these in REV's SPARK simulator
+  protected final SparkFlex m_drivingSpark;
+  protected final SparkMax m_turningSpark;
 
   private final RelativeEncoder m_drivingEncoder;
   private final AbsoluteEncoder m_turningEncoder;

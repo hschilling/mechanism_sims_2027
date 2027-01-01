@@ -35,11 +35,21 @@ public final class Constants {
   }
 
   public static class CanIDs {
-    public static int ELEVATOR_CANID = 51 ;
-    public static int FLYWHEEL_CANID = 52 ;
-    public static int ARM_CANID = 53 ;
-    
+    public static final int ELEVATOR_CANID = 51;
+    public static final int FLYWHEEL_CANID = 52;
+    public static final int ARM_CANID = 53;
+
+    // Second motors (followers) for mechanisms with two motors. Used by the beta
+    // configs. TODO: placeholder IDs; set these to match the real wiring.
+    public static final int ELEVATOR_FOLLOWER_CANID = 54;
+    public static final int FLYWHEEL_FOLLOWER_CANID = 55;
+    public static final int ARM_FOLLOWER_CANID = 56;
+
+    // Use this as the follower CAN ID when a mechanism has only one motor.
+    public static final int NO_FOLLOWER = -1;
+
   }
+
   public static final class DriveConstants {
     // Driving Parameters - Note that these are not the maximum capable speeds of
     // the robot, rather the allowed maximum speeds
@@ -114,18 +124,29 @@ public final class Constants {
     public static final class NeoMotorConstants {
       public static final double kFreeSpeedRpm = 5676;
     }
+
     public static final class VortexMotorConstants {
       public static final double kFreeSpeedRpm = 6784;
     }
   }
 
   /**
-   * Values used ONLY by the drive simulation (SwerveModuleIOSim). The real
-   * robot never reads these. The drive gear ratio and wheel size are NOT here:
-   * the sim reads them from ModuleConstants, the same place the real robot
-   * does, so changing the pinion changes both.
+   * Values used ONLY by the drive simulation. The real robot never reads these.
+   * The drive gear ratio and wheel size are NOT here: the sims read them from
+   * ModuleConstants, the same place the real robot does, so changing the
+   * pinion changes both.
    */
   public static final class SwerveSimConstants {
+    // Which swerve module simulation to use:
+    // true -> SwerveModuleIOSparkSim: runs the REAL SPARK code and config
+    // (gains, current limits, wrapping) in REV's SPARK simulator. Same
+    // pattern as the arm, elevator, and flywheel sims. Recommended.
+    // false -> SwerveModuleIOWpilibSim: WPILib-only physics and PID, using
+    // the sim-only gains below. Useful if the real SPARK gains aren't
+    // tuned yet, or to compare against the REV simulator.
+    public static final boolean kUseRevSparkSim = true;
+
+    // ---- Physics: used by BOTH sims ----
     // Moment of inertia in kg*m^2, at the OUTPUT side of each gearbox.
     // Drive: stands in for 1/4 of the robot's mass on each wheel, roughly
     // (robot mass / 4) * wheelRadius^2. TODO: estimate from the real robot.
@@ -137,6 +158,8 @@ public final class Constants {
     // module output, so it reads the module angle directly.
     public static final double kTurningMotorReduction = 9424.0 / 203.0;
 
+    // ---- Gains: used ONLY by SwerveModuleIOWpilibSim ----
+    // (SwerveModuleIOSparkSim uses the real SPARK gains in SwerveModuleConfig.)
     // Drive velocity PID. kP units: volts per (wheel rad/s) of error.
     public static final double kDriveSimP = 0.05;
     public static final double kDriveSimD = 0.0;

@@ -30,14 +30,16 @@ import first.robot.Constants.DriveConstants;
  * Drive does not know whether it is running on the real robot or in
  * simulation. BuildSubsystem.buildDrive() creates the four
  * {@link SwerveModule}s
- * (each wrapping a SwerveModuleIOSpark or SwerveModuleIOSim) and the
+ * (each wrapping a SwerveModuleIOSpark, SwerveModuleIOSparkSim, or
+ * SwerveModuleIOWpilibSim) and the
  * {@link GyroIO}, and
  * passes them in. This is the same pattern as DriveSubsystem in the team's
  * main 2027 repo.
  *
  * <pre>
  *   Drive -> SwerveModule (x4) -> SwerveModuleIO
- *                                   (SwerveModuleIOSpark | SwerveModuleIOSim)
+ *                                   (SwerveModuleIOSpark | SwerveModuleIOSparkSim
+ *                                    | SwerveModuleIOWpilibSim)
  *         -> GyroIO      (GyroIOOnboardIMU | empty GyroIO in sim)
  * </pre>
  *

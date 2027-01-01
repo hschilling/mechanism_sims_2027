@@ -1,0 +1,138 @@
+package first.robot.subsystems.drive;
+
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.Models;
+import org.wpilib.math.util.Units;
+import org.wpilib.simulation.DCMotorSim;
+import org.wpilib.system.RobotController;
+
+import com.revrobotics.sim.SparkFlexSim;
+import com.revrobotics.sim.SparkMaxSim;
+
+import first.robot.Constants;
+import first.robot.Constants.ModuleConstants;
+import first.robot.Constants.SwerveSimConstants;
+
+/**
+ * Simulation of one MAXSwerve module that runs the REAL robot code.
+ *
+ * <p>
+ * This class extends {@link SwerveModuleIOSpark}, so the real SPARK objects
+ * are created and configured exactly as on the robot (same PID gains,
+ * feedforward, current limits, position wrapping). REV's SPARK simulator
+ * ({@link SparkFlexSim}, {@link SparkMaxSim}) then runs those SPARKs' closed
+ * loops, and WPILib {@link DCMotorSim} physics supplies the motion. Readings
+ * go back through the real {@code updateStates()} and unit conversions.
+ * This is the same pattern as ArmIOSim, ElevatorIOSim, and FlywheelIOSim.
+ *
+ * <p>
+ * The alternative is {@link SwerveModuleIOWpilibSim}, which does not use REV's
+ * simulator and has its own sim-only gains. Pick one with
+ * {@code SwerveSimConstants.kUseRevSparkSim}.
+ *
+ * <h2>Each loop</h2>
+ * <ol>
+ * <li>Read what each SPARK is outputting (duty cycle, -1 to 1) and turn it
+ * into volts.</li>
+ * <li>Step the physics with those volts.</li>
+ * <li>Tell each SPARK sim how fast its feedback sensor is now turning, with
+ * {@code iterate()}. The SPARK sim uses this to run its closed loop and to
+ * update the encoder that the real code reads.</li>
+ * <li>Call the real {@code updateStates()}.</li>
+ * </ol>
+ *
+ * <h2>Units passed to iterate()</h2>
+ * {@code SparkSim.iterate(velocity, ...)} expects the speed of the SPARK's
+ * SELECTED FEEDBACK SENSOR, in RPM:
+ * <ul>
+ * <li>Drive SPARK: feedback is the motor's built-in encoder, so pass MOTOR
+ * RPM.</li>
+ * <li>Turn SPARK: feedback is the absolute encoder on the module output (see
+ * SwerveModuleConfig), so pass MODULE RPM, not motor RPM.</li>
+ * </ul>
+ * DCMotorSim reports OUTPUT-shaft rad/s (wheel or module), so the drive speed
+ * is multiplied by the drive gear reduction to get motor RPM.
+ */
+public class SwerveModuleIOSparkSim extends SwerveModuleIOSpark {
+    private final SparkFlexSim driveSparkSim;
+    private final SparkMaxSim turnSparkSim;
+    private final DCMotorSim driveSim;
+    private final DCMotorSim turnSim;
+
+    public SwerveModuleIOSparkSim(SwerveModuleConfig config) {
+        super(config); // creates and configures the real SPARKs
+
+        DCMotor driveMotor = DCMotor.getNeoVortex(1);
+        DCMotor turnMotor = DCMotor.getNeo550(1);
+
+        // Drive SPARK sim. Its iterate() gets motor RPM, so the plain motor model
+        // is right for its current calculation.
+        driveSparkSim = new SparkFlexSim(m_drivingSpark, driveMotor);
+
+        // Turn SPARK sim. Its iterate() gets MODULE RPM (see class comment). The
+        // SPARK sim also uses that speed to estimate motor current, so give it the
+        // motor "with the gearbox included": withReduction() makes a module-speed
+        // input give the right current. Without this, the sim would think the
+        // motor is nearly stalled and the 20 A current limit would cut in.
+        turnSparkSim = new SparkMaxSim(
+                m_turningSpark, turnMotor.withReduction(SwerveSimConstants.kTurningMotorReduction));
+
+        // Physics. Arguments: motor, moment of inertia (kg*m^2), gear reduction
+        // (motor turns per output turn). Same physics as SwerveModuleIOWpilibSim.
+        driveSim = new DCMotorSim(
+                Models.singleJointedArmFromPhysicalConstants(
+                        driveMotor,
+                        SwerveSimConstants.kDriveMomentOfInertia,
+                        ModuleConstants.kDrivingMotorReduction),
+                driveMotor);
+        turnSim = new DCMotorSim(
+                Models.singleJointedArmFromPhysicalConstants(
+                        turnMotor,
+                        SwerveSimConstants.kTurnMomentOfInertia,
+                        SwerveSimConstants.kTurningMotorReduction),
+                turnMotor);
+    }
+
+    @Override
+    public void updateStates(SwerveModuleIOStates states) {
+        double busVoltage = RobotController.getBatteryVoltage(); // volts
+        double dt = Constants.kLoopPeriodSeconds; // seconds
+
+        // Drive: SPARK applied output (-1 to 1) * bus volts = volts into physics
+        driveSim.setInputVoltage(driveSparkSim.getAppliedOutput() * busVoltage);
+        driveSim.update(dt);
+        // wheel rad/s -> wheel RPM -> MOTOR RPM (drive feedback is on the motor)
+        double wheelRpm = Units.radiansPerSecondToRotationsPerMinute(driveSim.getAngularVelocity());
+        double driveMotorRpm = wheelRpm * ModuleConstants.kDrivingMotorReduction;
+        driveSparkSim.iterate(driveMotorRpm, busVoltage, dt);
+
+        // Turn: same steps
+        turnSim.setInputVoltage(turnSparkSim.getAppliedOutput() * busVoltage);
+        turnSim.update(dt);
+        // module rad/s -> MODULE RPM (turn feedback is the absolute encoder on the
+        // module output)
+        double moduleRpm = Units.radiansPerSecondToRotationsPerMinute(turnSim.getAngularVelocity());
+        turnSparkSim.iterate(moduleRpm, busVoltage, dt);
+
+        // Read everything back through the real code and unit conversions
+        super.updateStates(states);
+    }
+
+    /**
+     * Resets the drive distance. REV's SPARK simulator keeps its OWN position
+     * and copies it onto the encoder every time iterate() runs, so resetting
+     * only the encoder (what the real code does) gets undone on the next loop.
+     * Reset the simulator's position too.
+     */
+    @Override
+    public void setDriveEncoderPosition(double positionMeters) {
+        super.setDriveEncoderPosition(positionMeters);
+        // driveSparkSim is null if this is ever called from the parent
+        // constructor, before this class has finished building.
+        if (driveSparkSim != null) {
+            // meters / (meters per motor rotation) = motor rotations, which is what
+            // SparkSim.setPosition expects
+            driveSparkSim.setPosition(positionMeters / ModuleConstants.kDrivingEncoderPositionFactor);
+        }
+    }
+}
