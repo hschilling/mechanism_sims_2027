@@ -16,9 +16,7 @@ public class Arm extends SubsystemBase {
     private final ArmIO io;
     private final ArmIO.ArmIOStates states = new ArmIO.ArmIOStates();
     private final ArmVisual visual;
-    // Max speed = 2.0 rad/s (~115 deg/s), max acceleration = 4.0 rad/s^2
-    private final TrapezoidProfile profile =
-            new TrapezoidProfile(new TrapezoidProfile.Constraints(2.0, 4.0));
+    private final TrapezoidProfile profile;
 
     private TrapezoidProfile.State profileGoal = new TrapezoidProfile.State(0.0, 0.0);
     private TrapezoidProfile.State profileSetpoint = new TrapezoidProfile.State(0.0, 0.0);
@@ -30,9 +28,14 @@ public class Arm extends SubsystemBase {
     // stays in control.
     private boolean closedLoopActive = false;
 
-    public Arm(ArmIO io, double armLengthMeters) {
+    public Arm(ArmIO io, ArmConfig config) {
         this.io = io;
-        this.visual = new ArmVisual("Arm/Mechanism", armLengthMeters);
+        this.visual = new ArmVisual("Arm/Mechanism", config.armLengthMeters());
+        this.profile =
+                new TrapezoidProfile(
+                        new TrapezoidProfile.Constraints(
+                                config.maxVelocityRadPerSec(),
+                                config.maxAccelerationRadPerSecSq()));
     }
 
     @Override

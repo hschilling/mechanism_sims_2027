@@ -17,6 +17,8 @@ public record ElevatorConfig(
         double drumRadiusMeters, // Radius of the sprocket/pulley winding the chain/rope
         double minHeightMeters, // Bottom hard stop (usually 0.0 m)
         double maxHeightMeters, // Top hard stop (e.g., 1.5 m)
+        double maxVelocityMetersPerSec, // Motion profile max speed
+        double maxAccelerationMetersPerSecSq, // Motion profile max acceleration
         SparkMaxConfig sparkConfig) {
     /** Linear distance (meters) the elevator moves per 1 motor shaft rotation. */
     public double metersPerMotorRotation() {
@@ -59,6 +61,8 @@ public record ElevatorConfig(
                 drumRadiusMeters,
                 0.0, // Bottom: 0.0 m
                 1.5, // Top: 1.5 m
+                1.0, // max speed 1.0 m/s
+                2.0, // max acceleration 2.0 m/s^2
                 spark);
     }
 
@@ -86,6 +90,8 @@ public record ElevatorConfig(
                 drumRadiusMeters,
                 0.0,
                 1.8, // Taller 1.8 m mast
+                1.0, // max speed 1.0 m/s
+                2.0, // max acceleration 2.0 m/s^2
                 spark);
     }
 }

@@ -1,6 +1,5 @@
 package first.robot;
 
-import first.robot.Constants.DriveConstants;
 import first.robot.Constants.SwerveSimConstants;
 import first.robot.subsystems.arm.Arm;
 import first.robot.subsystems.arm.ArmConfig;
@@ -8,6 +7,7 @@ import first.robot.subsystems.arm.ArmIO;
 import first.robot.subsystems.arm.ArmIOSim;
 import first.robot.subsystems.arm.ArmIOSpark;
 import first.robot.subsystems.drive.Drive;
+import first.robot.subsystems.drive.DriveConfig;
 import first.robot.subsystems.drive.GyroIO;
 import first.robot.subsystems.drive.GyroIOOnboardIMU;
 import first.robot.subsystems.drive.SwerveModule;
@@ -128,7 +128,7 @@ public class BuildSubsystem {
             throw new RuntimeException("Cannot build elevator for robot type " + robotType);
         }
 
-        return new Elevator(io, config.maxHeightMeters());
+        return new Elevator(io, config);
     }
 
     public Arm buildArm() {
@@ -152,7 +152,7 @@ public class BuildSubsystem {
             throw new RuntimeException("Cannot build arm for robot type " + robotType);
         }
 
-        return new Arm(io, config.armLengthMeters());
+        return new Arm(io, config);
     }
 
     /**
@@ -161,47 +161,34 @@ public class BuildSubsystem {
      * real robot. Same idea as buildDriveSubsystem() in the main 2027 repo's SubsystemFactory.
      */
     public Drive buildDrive() {
+        DriveConfig config;
         GyroIO gyroIO;
 
         if (robotType == RobotType.SIM) {
+            config = DriveConfig.alpha();
             // No gyro in sim. The empty GyroIO reports connected = false, so Drive
             // estimates the heading from the module movement.
             gyroIO = new GyroIO() {};
-        } else if (robotType == RobotType.ALPHA
-                || robotType == RobotType.BETA
-                || robotType == RobotType.COMP) {
-            gyroIO = new GyroIOOnboardIMU();
+        } else if (robotType == RobotType.ALPHA) {
+            config = DriveConfig.alpha();
+            gyroIO = new GyroIOOnboardIMU(config.gyroReversed());
+        } else if (robotType == RobotType.BETA) {
+            config = DriveConfig.beta();
+            gyroIO = new GyroIOOnboardIMU(config.gyroReversed());
+        } else if (robotType == RobotType.COMP) {
+            // TODO: comp has no config of its own yet, so it uses beta's.
+            config = DriveConfig.beta();
+            gyroIO = new GyroIOOnboardIMU(config.gyroReversed());
         } else {
             throw new RuntimeException("Cannot build drive for robot type " + robotType);
         }
 
-        // TODO: beta and comp have no module config of their own yet, so every
-        // robot uses SwerveModuleConfig.alpha().
         return new Drive(
-                buildSwerveModule(
-                        SwerveModuleConfig.alpha(
-                                DriveConstants.FRONT_LEFT_DRIVING_CANID,
-                                DriveConstants.FRONT_LEFT_TURNING_CANID,
-                                DriveConstants.FRONT_LEFT_CHASSIS_ANGULAR_OFFSET_RADIANS),
-                        "FrontLeft"),
-                buildSwerveModule(
-                        SwerveModuleConfig.alpha(
-                                DriveConstants.FRONT_RIGHT_DRIVING_CANID,
-                                DriveConstants.FRONT_RIGHT_TURNING_CANID,
-                                DriveConstants.FRONT_RIGHT_CHASSIS_ANGULAR_OFFSET_RADIANS),
-                        "FrontRight"),
-                buildSwerveModule(
-                        SwerveModuleConfig.alpha(
-                                DriveConstants.REAR_LEFT_DRIVING_CANID,
-                                DriveConstants.REAR_LEFT_TURNING_CANID,
-                                DriveConstants.REAR_LEFT_CHASSIS_ANGULAR_OFFSET_RADIANS),
-                        "RearLeft"),
-                buildSwerveModule(
-                        SwerveModuleConfig.alpha(
-                                DriveConstants.REAR_RIGHT_DRIVING_CANID,
-                                DriveConstants.REAR_RIGHT_TURNING_CANID,
-                                DriveConstants.REAR_RIGHT_CHASSIS_ANGULAR_OFFSET_RADIANS),
-                        "RearRight"),
+                config,
+                buildSwerveModule(config.frontLeft(), "FrontLeft"),
+                buildSwerveModule(config.frontRight(), "FrontRight"),
+                buildSwerveModule(config.rearLeft(), "RearLeft"),
+                buildSwerveModule(config.rearRight(), "RearRight"),
                 gyroIO);
     }
 

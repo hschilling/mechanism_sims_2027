@@ -16,9 +16,7 @@ public class Elevator extends SubsystemBase {
     private final ElevatorIO.ElevatorIOStates states = new ElevatorIO.ElevatorIOStates();
     private final ElevatorVisual visual;
 
-    // Max speed = 1.0 m/s, max acceleration = 2.0 m/s^2
-    private final TrapezoidProfile profile =
-            new TrapezoidProfile(new TrapezoidProfile.Constraints(1.0, 2.0));
+    private final TrapezoidProfile profile;
 
     private TrapezoidProfile.State profileGoal = new TrapezoidProfile.State(0.0, 0.0);
     private TrapezoidProfile.State profileSetpoint = new TrapezoidProfile.State(0.0, 0.0);
@@ -29,9 +27,14 @@ public class Elevator extends SubsystemBase {
     // startup idle stays in control.
     private boolean closedLoopActive = false;
 
-    public Elevator(ElevatorIO io, double maxHeightMeters) {
+    public Elevator(ElevatorIO io, ElevatorConfig config) {
         this.io = io;
-        this.visual = new ElevatorVisual("Elevator/Mechanism", maxHeightMeters);
+        this.visual = new ElevatorVisual("Elevator/Mechanism", config.maxHeightMeters());
+        this.profile =
+                new TrapezoidProfile(
+                        new TrapezoidProfile.Constraints(
+                                config.maxVelocityMetersPerSec(),
+                                config.maxAccelerationMetersPerSecSq()));
     }
 
     @Override

@@ -19,6 +19,8 @@ public record ArmConfig(
         double moiKgMetersSq, // Moment of Inertia (J) in kg*m^2
         double minAngleRadians, // Bottom hard stop (0.0 rad = horizontal)
         double maxAngleRadians, // Top hard stop (e.g., 120 deg)
+        double maxVelocityRadPerSec, // Motion profile max speed
+        double maxAccelerationRadPerSecSq, // Motion profile max acceleration
         SparkMaxConfig sparkConfig) {
     /** Arm angle (radians) moved per 1 motor shaft rotation. */
     public double radiansPerMotorRotation() {
@@ -64,6 +66,8 @@ public record ArmConfig(
                 moi,
                 Units.degreesToRadians(0.0), // 0 deg = horizontal
                 Units.degreesToRadians(120.0), // 120 deg = past vertical
+                2.0, // max speed 2.0 rad/s (~115 deg/s)
+                4.0, // max acceleration 4.0 rad/s^2
                 spark);
     }
 
@@ -99,6 +103,8 @@ public record ArmConfig(
                 moi,
                 Units.degreesToRadians(0.0),
                 Units.degreesToRadians(120.0),
+                2.0, // max speed 2.0 rad/s (~115 deg/s)
+                4.0, // max acceleration 4.0 rad/s^2
                 spark);
     }
 }

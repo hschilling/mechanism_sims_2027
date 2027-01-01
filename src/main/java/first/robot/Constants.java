@@ -4,11 +4,7 @@
 
 package first.robot;
 
-import org.wpilib.hardware.bus.CANPort;
-import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.util.Units;
 
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide numerical or boolean
@@ -46,50 +42,9 @@ public final class Constants {
     }
 
     public static final class DriveConstants {
-        // Driving Parameters - Note that these are not the maximum capable speeds of
-        // the robot, rather the allowed maximum speeds
-        public static final double MAX_VELOCITY_METERS_PER_SEC = 4.8;
-        public static final double MAX_ANGULAR_VELOCITY_RAD_PER_SEC = 2 * Math.PI;
-
-        // Chassis configuration
-        // Distance between centers of right and left wheels on robot
-        public static final double TRACK_WIDTH_METERS = Units.inchesToMeters(22.5);
-        // Distance between front and back wheels on robot
-        public static final double WHEEL_BASE_METERS = Units.inchesToMeters(22.5);
-        public static final SwerveDriveKinematics DRIVE_KINEMATICS =
-                new SwerveDriveKinematics(
-                        new Translation2d(WHEEL_BASE_METERS / 2, TRACK_WIDTH_METERS / 2),
-                        new Translation2d(WHEEL_BASE_METERS / 2, -TRACK_WIDTH_METERS / 2),
-                        new Translation2d(-WHEEL_BASE_METERS / 2, TRACK_WIDTH_METERS / 2),
-                        new Translation2d(-WHEEL_BASE_METERS / 2, -TRACK_WIDTH_METERS / 2));
-
-        // Angular offsets of the modules relative to the chassis in radians
-        public static final double FRONT_LEFT_CHASSIS_ANGULAR_OFFSET_RADIANS = -Math.PI / 2;
-        public static final double FRONT_RIGHT_CHASSIS_ANGULAR_OFFSET_RADIANS = 0;
-        public static final double REAR_LEFT_CHASSIS_ANGULAR_OFFSET_RADIANS = Math.PI;
-        public static final double REAR_RIGHT_CHASSIS_ANGULAR_OFFSET_RADIANS = Math.PI / 2;
-
-        // SPARK MAX CAN bus ports
-        public static final CANPort FRONT_LEFT_BUS_ID = CANPort.CAN_S0;
-        public static final CANPort REAR_LEFT_BUS_ID = CANPort.CAN_S0;
-        public static final CANPort FRONT_RIGHT_BUS_ID = CANPort.CAN_S0;
-        public static final CANPort REAR_RIGHT_BUS_ID = CANPort.CAN_S0;
-
-        // SPARK MAX CAN IDs
-        public static final int FRONT_LEFT_DRIVING_CANID = 41;
-        public static final int REAR_LEFT_DRIVING_CANID = 21;
-        public static final int FRONT_RIGHT_DRIVING_CANID = 31;
-        public static final int REAR_RIGHT_DRIVING_CANID = 11;
-
-        public static final int FRONT_LEFT_TURNING_CANID = 42;
-        public static final int REAR_LEFT_TURNING_CANID = 22;
-        public static final int FRONT_RIGHT_TURNING_CANID = 32;
-        public static final int REAR_RIGHT_TURNING_CANID = 12;
-
-        // Pigeon 2 gyro CAN ID (only used if GyroIOPigeon2 is used)
+        // Pigeon 2 gyro CAN ID (only used if GyroIOPigeon2 is used).
+        // Everything else about the drivetrain is in DriveConfig.
         public static final int PIGEON_CANID = 3;
-
-        public static final boolean GYRO_REVERSED = false;
     }
 
     public static final class ModuleConstants {
