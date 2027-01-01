@@ -101,6 +101,9 @@ public class SwerveModuleIOWpilibSim implements SwerveModuleIO {
         // matches the turn setpoint and measurement units. The controller takes the
         // shortest way around, so an unwrapped measurement (e.g. 7 rad) is fine.
         turnController.enableContinuousInput(-Math.PI, Math.PI);
+
+        // Start the drive distance at 0 m.
+        resetDrivePosition(0.0);
     }
 
     @Override

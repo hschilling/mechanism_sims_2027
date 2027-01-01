@@ -62,10 +62,9 @@ public class SwerveModule {
             this.name = "Unnamed";
         }
 
-        // Start the drive distance at 0 m, then read the sensors once so
-        // getPosition() is correct right away (Drive uses it to start odometry
-        // before the first periodic() loop).
-        io.resetDrivePosition(0.0);
+        // Read the sensors once so getPosition() is correct right away (Drive uses it
+        // to start odometry before the first periodic() loop). The IO already zeroed
+        // the drive distance in its constructor.
         io.updateStates(states);
 
         // Start the logged target at the current angle so the dashboard doesn't show a

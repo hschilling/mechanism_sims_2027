@@ -92,6 +92,10 @@ public class SwerveModuleIOSparkSim extends SwerveModuleIOSpark {
                                 SwerveSimConstants.TURN_MOMENT_OF_INERTIA,
                                 SwerveSimConstants.TURNING_MOTOR_REDUCTION),
                         turnMotor);
+
+        // Start the drive distance at 0 m (the parent constructor's zeroing ran before
+        // driveSparkSim existed, so zero the sim here too).
+        resetDrivePosition(0.0);
     }
 
     @Override

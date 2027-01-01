@@ -73,6 +73,9 @@ public class SwerveModuleIOSpark implements SwerveModuleIO {
                 config.turnConfig(),
                 ResetMode.kResetSafeParameters,
                 PersistMode.kPersistParameters);
+
+        // Start the drive distance at 0 m.
+        resetDrivePosition(0.0);
     }
 
     @Override
