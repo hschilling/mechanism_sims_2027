@@ -1,11 +1,10 @@
-
 package first.robot.subsystems.flywheel;
 
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
+import first.robot.Constants.CanIDs;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.system.DCMotor;
-import first.robot.Constants.CanIDs;
 
 public record FlywheelConfig(
         CANPort canPort, // SystemCore onboard CAN port (e.g., CANPort.CAN_S0)
@@ -13,8 +12,9 @@ public record FlywheelConfig(
         int followerCanId, // Second motor CAN ID, or CanIDs.NO_FOLLOWER if there is only one motor
         boolean followerInverted, // true if the follower must spin OPPOSITE the leader
         DCMotor motor, // Motor type AND count: getNEO(1) with no follower, getNEO(2) with one
-        double gearRatio, // Motor rotations per 1 flywheel rotation (1.0 = direct drive, 0.5 = 2:1 speed
-                          // up)
+        double gearRatio, // Motor rotations per 1 flywheel rotation (1.0 = direct drive, 0.5 = 2:1
+        // speed
+        // up)
         double moiKgMetersSq, // Moment of Inertia (J) from CAD (how "heavy" it is to spin up)
         SparkMaxConfig sparkConfig) {
     public static FlywheelConfig alpha() {
@@ -55,5 +55,4 @@ public record FlywheelConfig(
                 0.006, // Slightly heavier flywheel
                 spark);
     }
-
 }

@@ -1,4 +1,3 @@
-
 package first.robot.subsystems.arm;
 
 import org.wpilib.math.util.Units;
@@ -27,21 +26,21 @@ public class ArmVisual {
 
         // Static support tower from floor up to pivot at (1.0, 0.8)
         MechanismRoot2d towerBase = mech.getRoot("ArmTower", 1.0, 0.0);
-        towerBase.append(
-            new MechanismLigament2d("Tower", 0.8, 90.0, 10.0, COLOR_TOWER)
-        );
+        towerBase.append(new MechanismLigament2d("Tower", 0.8, 90.0, 10.0, COLOR_TOWER));
 
         // Yellow "ghost" arm showing the target angle
         MechanismRoot2d targetPivot = mech.getRoot("TargetPivot", 1.0, 0.8);
-        targetLigament = targetPivot.append(
-            new MechanismLigament2d("TargetArm", armLengthMeters, 0.0, 6.0, COLOR_TARGET)
-        );
+        targetLigament =
+                targetPivot.append(
+                        new MechanismLigament2d(
+                                "TargetArm", armLengthMeters, 0.0, 6.0, COLOR_TARGET));
 
         // Blue/Green actual arm pivoting from the same point
         MechanismRoot2d armPivot = mech.getRoot("ArmPivot", 1.0, 0.8);
-        armLigament = armPivot.append(
-            new MechanismLigament2d("ActualArm", armLengthMeters, 0.0, 12.0, COLOR_MOVING)
-        );
+        armLigament =
+                armPivot.append(
+                        new MechanismLigament2d(
+                                "ActualArm", armLengthMeters, 0.0, 12.0, COLOR_MOVING));
     }
 
     public void update(double actualRadians, double targetRadians) {
@@ -61,4 +60,3 @@ public class ArmVisual {
         Telemetry.log(logKey, mech);
     }
 }
-

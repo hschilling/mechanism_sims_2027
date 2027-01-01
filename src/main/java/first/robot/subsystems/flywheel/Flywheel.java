@@ -1,4 +1,3 @@
-
 package first.robot.subsystems.flywheel;
 
 import org.wpilib.command2.Command;
@@ -9,7 +8,8 @@ public class Flywheel extends SubsystemBase {
     private final FlywheelIO io;
     private final FlywheelIO.FlywheelIOStates states = new FlywheelIO.FlywheelIOStates();
     private double targetRpm = 0.0;
-private final FlywheelVisual visual = new FlywheelVisual("Flywheel/Mechanism");
+    private final FlywheelVisual visual = new FlywheelVisual("Flywheel/Mechanism");
+
     public Flywheel(FlywheelIO io) {
         this.io = io;
     }
@@ -28,13 +28,9 @@ private final FlywheelVisual visual = new FlywheelVisual("Flywheel/Mechanism");
         visual.update(states.velocityRpm, targetRpm);
     }
 
-    /**
-     * Runs the flywheel at a fixed voltage while the command is active, then stops.
-     */
+    /** Runs the flywheel at a fixed voltage while the command is active, then stops. */
     public Command runVoltageCommand(double volts) {
-        return startEnd(
-                () -> io.setVoltage(volts),
-                () -> io.setVoltage(0.0));
+        return startEnd(() -> io.setVoltage(volts), () -> io.setVoltage(0.0));
     }
 
     public Command runVelocityCommand(double rpm) {
@@ -48,5 +44,4 @@ private final FlywheelVisual visual = new FlywheelVisual("Flywheel/Mechanism");
                     io.setVoltage(0.0);
                 });
     }
-
 }

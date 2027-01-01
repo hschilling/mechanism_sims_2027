@@ -1,58 +1,54 @@
 package first.robot.subsystems.drive;
 
+import com.revrobotics.sim.SparkFlexSim;
+import com.revrobotics.sim.SparkMaxSim;
+import first.robot.Constants;
+import first.robot.Constants.ModuleConstants;
+import first.robot.Constants.SwerveSimConstants;
+import first.robot.util.SimBattery;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.Models;
 import org.wpilib.math.util.Units;
 import org.wpilib.simulation.DCMotorSim;
 import org.wpilib.system.RobotController;
 
-import com.revrobotics.sim.SparkFlexSim;
-import com.revrobotics.sim.SparkMaxSim;
-
-import first.robot.Constants;
-import first.robot.Constants.ModuleConstants;
-import first.robot.Constants.SwerveSimConstants;
-import first.robot.util.SimBattery;
-
 /**
  * Simulation of one MAXSwerve module that runs the REAL robot code.
  *
- * <p>
- * This class extends {@link SwerveModuleIOSpark}, so the real SPARK objects
- * are created and configured exactly as on the robot (same PID gains,
- * feedforward, current limits, position wrapping). REV's SPARK simulator
- * ({@link SparkFlexSim}, {@link SparkMaxSim}) then runs those SPARKs' closed
- * loops, and WPILib {@link DCMotorSim} physics supplies the motion. Readings
- * go back through the real {@code updateStates()} and unit conversions.
- * This is the same pattern as ArmIOSim, ElevatorIOSim, and FlywheelIOSim.
+ * <p>This class extends {@link SwerveModuleIOSpark}, so the real SPARK objects are created and
+ * configured exactly as on the robot (same PID gains, feedforward, current limits, position
+ * wrapping). REV's SPARK simulator ({@link SparkFlexSim}, {@link SparkMaxSim}) then runs those
+ * SPARKs' closed loops, and WPILib {@link DCMotorSim} physics supplies the motion. Readings go back
+ * through the real {@code updateStates()} and unit conversions. This is the same pattern as
+ * ArmIOSim, ElevatorIOSim, and FlywheelIOSim.
  *
- * <p>
- * The alternative is {@link SwerveModuleIOWpilibSim}, which does not use REV's
- * simulator and has its own sim-only gains. Pick one with
- * {@code SwerveSimConstants.USE_REV_SPARK_SIM}.
+ * <p>The alternative is {@link SwerveModuleIOWpilibSim}, which does not use REV's simulator and has
+ * its own sim-only gains. Pick one with {@code SwerveSimConstants.USE_REV_SPARK_SIM}.
  *
  * <h2>Each loop</h2>
+ *
  * <ol>
- * <li>Read what each SPARK is outputting (duty cycle, -1 to 1) and turn it
- * into volts.</li>
- * <li>Step the physics with those volts.</li>
- * <li>Tell each SPARK sim how fast its feedback sensor is now turning, with
- * {@code iterate()}. The SPARK sim uses this to run its closed loop and to
- * update the encoder that the real code reads.</li>
- * <li>Call the real {@code updateStates()}.</li>
+ *   <li>Read what each SPARK is outputting (duty cycle, -1 to 1) and turn it into volts.
+ *   <li>Step the physics with those volts.
+ *   <li>Tell each SPARK sim how fast its feedback sensor is now turning, with {@code iterate()}.
+ *       The SPARK sim uses this to run its closed loop and to update the encoder that the real code
+ *       reads.
+ *   <li>Call the real {@code updateStates()}.
  * </ol>
  *
  * <h2>Units passed to iterate()</h2>
- * {@code SparkSim.iterate(velocity, ...)} expects the speed of the SPARK's
- * SELECTED FEEDBACK SENSOR, in RPM:
+ *
+ * {@code SparkSim.iterate(velocity, ...)} expects the speed of the SPARK's SELECTED FEEDBACK
+ * SENSOR, in RPM:
+ *
  * <ul>
- * <li>Drive SPARK: feedback is the motor's built-in encoder, so pass MOTOR
- * RPM.</li>
- * <li>Turn SPARK: feedback is the absolute encoder on the module output (see
- * SwerveModuleConfig), so pass MODULE RPM, not motor RPM.</li>
+ *   <li>Drive SPARK: feedback is the motor's built-in encoder, so pass MOTOR RPM.
+ *   <li>Turn SPARK: feedback is the absolute encoder on the module output (see SwerveModuleConfig),
+ *       so pass MODULE RPM, not motor RPM.
  * </ul>
- * DCMotorSim reports OUTPUT-shaft rad/s (wheel or module), so the drive speed
- * is multiplied by the drive gear reduction to get motor RPM.
+ *
+ * DCMotorSim reports OUTPUT-shaft rad/s (wheel or module), so the drive speed is multiplied by the
+ * drive gear reduction to get motor RPM.
  */
 public class SwerveModuleIOSparkSim extends SwerveModuleIOSpark {
     private final SparkFlexSim driveSparkSim;
@@ -75,23 +71,27 @@ public class SwerveModuleIOSparkSim extends SwerveModuleIOSpark {
         // motor "with the gearbox included": withReduction() makes a module-speed
         // input give the right current. Without this, the sim would think the
         // motor is nearly stalled and the 20 A current limit would cut in.
-        turnSparkSim = new SparkMaxSim(
-                m_turningSpark, turnMotor.withReduction(SwerveSimConstants.TURNING_MOTOR_REDUCTION));
+        turnSparkSim =
+                new SparkMaxSim(
+                        m_turningSpark,
+                        turnMotor.withReduction(SwerveSimConstants.TURNING_MOTOR_REDUCTION));
 
         // Physics. Arguments: motor, moment of inertia (kg*m^2), gear reduction
         // (motor turns per output turn). Same physics as SwerveModuleIOWpilibSim.
-        driveSim = new DCMotorSim(
-                Models.singleJointedArmFromPhysicalConstants(
-                        driveMotor,
-                        SwerveSimConstants.DRIVE_MOMENT_OF_INERTIA,
-                        ModuleConstants.DRIVING_MOTOR_REDUCTION),
-                driveMotor);
-        turnSim = new DCMotorSim(
-                Models.singleJointedArmFromPhysicalConstants(
-                        turnMotor,
-                        SwerveSimConstants.TURN_MOMENT_OF_INERTIA,
-                        SwerveSimConstants.TURNING_MOTOR_REDUCTION),
-                turnMotor);
+        driveSim =
+                new DCMotorSim(
+                        Models.singleJointedArmFromPhysicalConstants(
+                                driveMotor,
+                                SwerveSimConstants.DRIVE_MOMENT_OF_INERTIA,
+                                ModuleConstants.DRIVING_MOTOR_REDUCTION),
+                        driveMotor);
+        turnSim =
+                new DCMotorSim(
+                        Models.singleJointedArmFromPhysicalConstants(
+                                turnMotor,
+                                SwerveSimConstants.TURN_MOMENT_OF_INERTIA,
+                                SwerveSimConstants.TURNING_MOTOR_REDUCTION),
+                        turnMotor);
     }
 
     @Override
@@ -130,20 +130,20 @@ public class SwerveModuleIOSparkSim extends SwerveModuleIOSpark {
     }
 
     /**
-     * Resets the drive distance. REV's SPARK simulator keeps its OWN position
-     * and copies it onto the encoder every time iterate() runs, so resetting
-     * only the encoder (what the real code does) gets undone on the next loop.
-     * Reset the simulator's position too.
+     * Resets the drive distance. REV's SPARK simulator keeps its OWN position and copies it onto
+     * the encoder every time iterate() runs, so resetting only the encoder (what the real code
+     * does) gets undone on the next loop. Reset the simulator's position too.
      */
     @Override
-    public void setDriveEncoderPosition(double positionMeters) {
-        super.setDriveEncoderPosition(positionMeters);
+    public void resetDrivePosition(double positionMeters) {
+        super.resetDrivePosition(positionMeters);
         // driveSparkSim is null if this is ever called from the parent
         // constructor, before this class has finished building.
         if (driveSparkSim != null) {
             // meters / (meters per motor rotation) = motor rotations, which is what
             // SparkSim.setPosition expects
-            driveSparkSim.setPosition(positionMeters / ModuleConstants.DRIVING_ENCODER_POSITION_FACTOR);
+            driveSparkSim.setPosition(
+                    positionMeters / ModuleConstants.DRIVING_ENCODER_POSITION_FACTOR);
         }
     }
 }

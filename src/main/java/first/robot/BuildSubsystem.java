@@ -1,40 +1,39 @@
 package first.robot;
 
-import org.wpilib.framework.RobotBase;
-import org.wpilib.system.RobotController;
-import org.wpilib.telemetry.Telemetry;
-
-import first.robot.subsystems.flywheel.Flywheel;
-import first.robot.subsystems.flywheel.FlywheelConfig;
-import first.robot.subsystems.flywheel.FlywheelIO;
-import first.robot.subsystems.flywheel.FlywheelIOReal;
-import first.robot.subsystems.flywheel.FlywheelIOSim;
+import first.robot.Constants.DriveConstants;
+import first.robot.Constants.SwerveSimConstants;
 import first.robot.subsystems.arm.Arm;
 import first.robot.subsystems.arm.ArmConfig;
 import first.robot.subsystems.arm.ArmIO;
-import first.robot.subsystems.arm.ArmIOReal;
 import first.robot.subsystems.arm.ArmIOSim;
-import first.robot.subsystems.elevator.Elevator;
-import first.robot.subsystems.elevator.ElevatorConfig;
-import first.robot.subsystems.elevator.ElevatorIO;
-import first.robot.subsystems.elevator.ElevatorIOReal;
-import first.robot.subsystems.elevator.ElevatorIOSim;
-import first.robot.Constants.DriveConstants;
-import first.robot.Constants.SwerveSimConstants;
+import first.robot.subsystems.arm.ArmIOSpark;
 import first.robot.subsystems.drive.Drive;
 import first.robot.subsystems.drive.GyroIO;
 import first.robot.subsystems.drive.GyroIOOnboardIMU;
 import first.robot.subsystems.drive.SwerveModule;
 import first.robot.subsystems.drive.SwerveModuleConfig;
 import first.robot.subsystems.drive.SwerveModuleIO;
+import first.robot.subsystems.drive.SwerveModuleIOSpark;
 import first.robot.subsystems.drive.SwerveModuleIOSparkSim;
 import first.robot.subsystems.drive.SwerveModuleIOWpilibSim;
-import first.robot.subsystems.drive.SwerveModuleIOSpark;
+import first.robot.subsystems.elevator.Elevator;
+import first.robot.subsystems.elevator.ElevatorConfig;
+import first.robot.subsystems.elevator.ElevatorIO;
+import first.robot.subsystems.elevator.ElevatorIOSim;
+import first.robot.subsystems.elevator.ElevatorIOSpark;
+import first.robot.subsystems.flywheel.Flywheel;
+import first.robot.subsystems.flywheel.FlywheelConfig;
+import first.robot.subsystems.flywheel.FlywheelIO;
+import first.robot.subsystems.flywheel.FlywheelIOSim;
+import first.robot.subsystems.flywheel.FlywheelIOSpark;
+import org.wpilib.framework.RobotBase;
+import org.wpilib.system.RobotController;
+import org.wpilib.telemetry.Telemetry;
 
 /**
- * Builds the robot's subsystems. It figures out which robot the code is running
- * on (from the SystemCore serial number) and picks the right config and IO for
- * that robot. RobotContainer only sees the finished subsystems.
+ * Builds the robot's subsystems. It figures out which robot the code is running on (from the
+ * SystemCore serial number) and picks the right config and IO for that robot. RobotContainer only
+ * sees the finished subsystems.
  */
 public class BuildSubsystem {
     private static final String ALPHA_SERIAL_NUMBER = "e87b5936b6127978";
@@ -93,14 +92,14 @@ public class BuildSubsystem {
             io = new FlywheelIOSim(config);
         } else if (robotType == RobotType.ALPHA) {
             config = FlywheelConfig.alpha();
-            io = new FlywheelIOReal(config);
+            io = new FlywheelIOSpark(config);
         } else if (robotType == RobotType.BETA) {
             config = FlywheelConfig.beta();
-            io = new FlywheelIOReal(config);
+            io = new FlywheelIOSpark(config);
         } else if (robotType == RobotType.COMP) {
             // TODO: comp has no config of its own yet, so it uses beta's.
             config = FlywheelConfig.beta();
-            io = new FlywheelIOReal(config);
+            io = new FlywheelIOSpark(config);
         } else {
             throw new RuntimeException("Cannot build flywheel for robot type " + robotType);
         }
@@ -117,14 +116,14 @@ public class BuildSubsystem {
             io = new ElevatorIOSim(config);
         } else if (robotType == RobotType.ALPHA) {
             config = ElevatorConfig.alpha();
-            io = new ElevatorIOReal(config);
+            io = new ElevatorIOSpark(config);
         } else if (robotType == RobotType.BETA) {
             config = ElevatorConfig.beta();
-            io = new ElevatorIOReal(config);
+            io = new ElevatorIOSpark(config);
         } else if (robotType == RobotType.COMP) {
             // TODO: comp has no config of its own yet, so it uses beta's.
             config = ElevatorConfig.beta();
-            io = new ElevatorIOReal(config);
+            io = new ElevatorIOSpark(config);
         } else {
             throw new RuntimeException("Cannot build elevator for robot type " + robotType);
         }
@@ -132,7 +131,7 @@ public class BuildSubsystem {
         return new Elevator(io, config.maxHeightMeters());
     }
 
-        public Arm buildArm() {
+    public Arm buildArm() {
         ArmConfig config;
         ArmIO io;
 
@@ -141,13 +140,14 @@ public class BuildSubsystem {
             io = new ArmIOSim(config);
         } else if (robotType == RobotType.ALPHA) {
             config = ArmConfig.alpha();
-            io = new ArmIOReal(config);
+            io = new ArmIOSpark(config);
         } else if (robotType == RobotType.BETA) {
             config = ArmConfig.beta();
-            io = new ArmIOReal(config);
+            io = new ArmIOSpark(config);
         } else if (robotType == RobotType.COMP) {
+            // TODO: comp has no config of its own yet, so it uses beta's.
             config = ArmConfig.beta();
-            io = new ArmIOReal(config);
+            io = new ArmIOSpark(config);
         } else {
             throw new RuntimeException("Cannot build arm for robot type " + robotType);
         }
@@ -156,10 +156,9 @@ public class BuildSubsystem {
     }
 
     /**
-     * Builds the swerve drive: four SwerveModules plus a gyro. Each
-     * SwerveModule wraps a SwerveModuleIO, which is SwerveModuleIOWpilibSim in
-     * simulation and SwerveModuleIOSpark on a real robot. Same idea as
-     * buildDriveSubsystem() in the main 2027 repo's SubsystemFactory.
+     * Builds the swerve drive: four SwerveModules plus a gyro. Each SwerveModule wraps a
+     * SwerveModuleIO, which is SwerveModuleIOWpilibSim in simulation and SwerveModuleIOSpark on a
+     * real robot. Same idea as buildDriveSubsystem() in the main 2027 repo's SubsystemFactory.
      */
     public Drive buildDrive() {
         GyroIO gyroIO;
@@ -167,8 +166,7 @@ public class BuildSubsystem {
         if (robotType == RobotType.SIM) {
             // No gyro in sim. The empty GyroIO reports connected = false, so Drive
             // estimates the heading from the module movement.
-            gyroIO = new GyroIO() {
-            };
+            gyroIO = new GyroIO() {};
         } else if (robotType == RobotType.ALPHA
                 || robotType == RobotType.BETA
                 || robotType == RobotType.COMP) {
@@ -180,18 +178,30 @@ public class BuildSubsystem {
         // TODO: beta and comp have no module config of their own yet, so every
         // robot uses SwerveModuleConfig.alpha().
         return new Drive(
-                buildSwerveModule(SwerveModuleConfig.alpha(DriveConstants.FRONT_LEFT_DRIVING_CANID,
-                        DriveConstants.FRONT_LEFT_TURNING_CANID,
-                        DriveConstants.FRONT_LEFT_CHASSIS_ANGULAR_OFFSET_RADIANS), "FrontLeft"),
-                buildSwerveModule(SwerveModuleConfig.alpha(DriveConstants.FRONT_RIGHT_DRIVING_CANID,
-                        DriveConstants.FRONT_RIGHT_TURNING_CANID,
-                        DriveConstants.FRONT_RIGHT_CHASSIS_ANGULAR_OFFSET_RADIANS), "FrontRight"),
-                buildSwerveModule(SwerveModuleConfig.alpha(DriveConstants.REAR_LEFT_DRIVING_CANID,
-                        DriveConstants.REAR_LEFT_TURNING_CANID,
-                        DriveConstants.REAR_LEFT_CHASSIS_ANGULAR_OFFSET_RADIANS), "RearLeft"),
-                buildSwerveModule(SwerveModuleConfig.alpha(DriveConstants.REAR_RIGHT_DRIVING_CANID,
-                        DriveConstants.REAR_RIGHT_TURNING_CANID,
-                        DriveConstants.REAR_RIGHT_CHASSIS_ANGULAR_OFFSET_RADIANS), "RearRight"),
+                buildSwerveModule(
+                        SwerveModuleConfig.alpha(
+                                DriveConstants.FRONT_LEFT_DRIVING_CANID,
+                                DriveConstants.FRONT_LEFT_TURNING_CANID,
+                                DriveConstants.FRONT_LEFT_CHASSIS_ANGULAR_OFFSET_RADIANS),
+                        "FrontLeft"),
+                buildSwerveModule(
+                        SwerveModuleConfig.alpha(
+                                DriveConstants.FRONT_RIGHT_DRIVING_CANID,
+                                DriveConstants.FRONT_RIGHT_TURNING_CANID,
+                                DriveConstants.FRONT_RIGHT_CHASSIS_ANGULAR_OFFSET_RADIANS),
+                        "FrontRight"),
+                buildSwerveModule(
+                        SwerveModuleConfig.alpha(
+                                DriveConstants.REAR_LEFT_DRIVING_CANID,
+                                DriveConstants.REAR_LEFT_TURNING_CANID,
+                                DriveConstants.REAR_LEFT_CHASSIS_ANGULAR_OFFSET_RADIANS),
+                        "RearLeft"),
+                buildSwerveModule(
+                        SwerveModuleConfig.alpha(
+                                DriveConstants.REAR_RIGHT_DRIVING_CANID,
+                                DriveConstants.REAR_RIGHT_TURNING_CANID,
+                                DriveConstants.REAR_RIGHT_CHASSIS_ANGULAR_OFFSET_RADIANS),
+                        "RearRight"),
                 gyroIO);
     }
 
@@ -210,5 +220,4 @@ public class BuildSubsystem {
         }
         return new SwerveModule(io, config.chassisAngularOffset(), name);
     }
-
 }

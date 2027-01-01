@@ -1,12 +1,10 @@
-
 package first.robot.subsystems.elevator;
 
 import com.revrobotics.spark.config.SparkMaxConfig;
+import first.robot.Constants.CanIDs;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.util.Units;
-
-import first.robot.Constants.CanIDs;
 
 public record ElevatorConfig(
         CANPort canPort,
@@ -38,8 +36,9 @@ public record ElevatorConfig(
         spark.inverted(false);
         spark.smartCurrentLimit(40);
 
-        spark.closedLoop.p(0.4); // this worked the best to have the velocity profiles match. Could do a little
-                                 // more but this is good
+        spark.closedLoop.p(
+                0.4); // this worked the best to have the velocity profiles match. Could do a little
+        // more but this is good
         spark.closedLoop.feedForward.kG(0.57);
 
         // Stop motor output automatically if we get within 5 cm of the hard stops
@@ -63,8 +62,7 @@ public record ElevatorConfig(
                 spark);
     }
 
-
-   public static ElevatorConfig beta() {
+    public static ElevatorConfig beta() {
         double gearRatio = 12.0;
         double drumRadiusMeters = Units.inchesToMeters(1.0);
         double motorRotPerMeter = gearRatio / (2.0 * Math.PI * drumRadiusMeters);
@@ -78,19 +76,16 @@ public record ElevatorConfig(
         spark.softLimit.reverseSoftLimit(0.05 * motorRotPerMeter).reverseSoftLimitEnabled(true);
 
         return new ElevatorConfig(
-            CANPort.CAN_S0,
-            CanIDs.ELEVATOR_CANID,
-            CanIDs.ELEVATOR_FOLLOWER_CANID, // second NEO follows the first
-            false,              // TODO: set to match how the motors are mounted
-            DCMotor.getNEO(2),  // Upgraded to 2 NEOs!
-            gearRatio,
-            7.0,                // Heavier 7 kg carriage
-            drumRadiusMeters,
-            0.0,
-            1.8,                // Taller 1.8 m mast
-            spark
-        );
+                CANPort.CAN_S0,
+                CanIDs.ELEVATOR_CANID,
+                CanIDs.ELEVATOR_FOLLOWER_CANID, // second NEO follows the first
+                false, // TODO: set to match how the motors are mounted
+                DCMotor.getNEO(2), // Upgraded to 2 NEOs!
+                gearRatio,
+                7.0, // Heavier 7 kg carriage
+                drumRadiusMeters,
+                0.0,
+                1.8, // Taller 1.8 m mast
+                spark);
     }
-
-
 }

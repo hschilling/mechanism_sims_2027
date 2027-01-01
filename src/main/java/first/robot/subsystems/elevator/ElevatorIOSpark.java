@@ -1,4 +1,3 @@
-
 package first.robot.subsystems.elevator;
 
 import com.revrobotics.PersistMode;
@@ -8,10 +7,9 @@ import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
-
 import first.robot.util.SparkFollowers;
 
-public class ElevatorIOReal implements ElevatorIO {
+public class ElevatorIOSpark implements ElevatorIO {
     protected final ElevatorConfig config;
     protected final SparkMax motor;
     protected final RelativeEncoder encoder;
@@ -19,7 +17,7 @@ public class ElevatorIOReal implements ElevatorIO {
     // Second motor that copies the leader's output, or null if there is only one
     protected final SparkMax followerMotor;
 
-    public ElevatorIOReal(ElevatorConfig config) {
+    public ElevatorIOSpark(ElevatorConfig config) {
         this.config = config;
         motor = new SparkMax(config.canPort(), config.canId(), MotorType.kBrushless);
         encoder = motor.getEncoder();
@@ -30,9 +28,13 @@ public class ElevatorIOReal implements ElevatorIO {
                 PersistMode.kPersistParameters);
         controller = motor.getClosedLoopController();
 
-        followerMotor = SparkFollowers.createFollower(
-                config.canPort(), config.followerCanId(), motor,
-                config.sparkConfig(), config.followerInverted());
+        followerMotor =
+                SparkFollowers.createFollower(
+                        config.canPort(),
+                        config.followerCanId(),
+                        motor,
+                        config.sparkConfig(),
+                        config.followerInverted());
         // Assume the elevator starts resting on the bottom hard stop
         resetPosition(config.minHeightMeters());
     }

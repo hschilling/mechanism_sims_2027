@@ -7,6 +7,10 @@
 
 package first.robot.subsystems.drive;
 
+import first.robot.Constants;
+import first.robot.Constants.ModuleConstants;
+import first.robot.Constants.SwerveSimConstants;
+import first.robot.util.SimBattery;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.system.DCMotor;
@@ -14,43 +18,31 @@ import org.wpilib.math.system.Models;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.simulation.DCMotorSim;
 
-import first.robot.Constants;
-import first.robot.Constants.ModuleConstants;
-import first.robot.Constants.SwerveSimConstants;
-import first.robot.util.SimBattery;
-
 /**
- * Simulation implementation of {@link SwerveModuleIO} that uses ONLY WPILib:
- * DCMotorSim physics and WPILib PIDControllers. The real-robot version is
- * {@link SwerveModuleIOSpark}.
+ * Simulation implementation of {@link SwerveModuleIO} that uses ONLY WPILib: DCMotorSim physics and
+ * WPILib PIDControllers. The real-robot version is {@link SwerveModuleIOSpark}.
  *
- * <p>
- * This is the ALTERNATIVE sim. The recommended one is
- * {@link SwerveModuleIOSparkSim}, which runs the real SPARK code and gains in
- * REV's SPARK simulator (same pattern as the arm, elevator, and flywheel).
- * This class does not run the real SPARK config; it uses its own sim-only
- * gains from {@code SwerveSimConstants}. Pick one with
- * {@code SwerveSimConstants.USE_REV_SPARK_SIM}.
+ * <p>This is the ALTERNATIVE sim. The recommended one is {@link SwerveModuleIOSparkSim}, which runs
+ * the real SPARK code and gains in REV's SPARK simulator (same pattern as the arm, elevator, and
+ * flywheel). This class does not run the real SPARK config; it uses its own sim-only gains from
+ * {@code SwerveSimConstants}. Pick one with {@code SwerveSimConstants.USE_REV_SPARK_SIM}.
  *
- * <p>
- * The SPARKs run their PID loops on the motor controller. The sim has no
- * SPARK, so this class runs its own WPILib PIDControllers inside
- * {@link #updateStates}.
+ * <p>The SPARKs run their PID loops on the motor controller. The sim has no SPARK, so this class
+ * runs its own WPILib PIDControllers inside {@link #updateStates}.
  *
  * <h2>Units</h2>
+ *
  * <ul>
- * <li>{@link SwerveModuleIO} methods use meters, m/s, and radians.</li>
- * <li>DCMotorSim works at the OUTPUT side of the gearbox. It already includes
- * the gear reduction, so getAngularPosition() and getAngularVelocity() return
- * WHEEL radians and rad/s for drive, and MODULE radians and rad/s for turn.
- * They are NOT motor rotations or RPM.</li>
- * <li>This class only converts wheel radians to meters, using the wheel
- * radius.</li>
+ *   <li>{@link SwerveModuleIO} methods use meters, m/s, and radians.
+ *   <li>DCMotorSim works at the OUTPUT side of the gearbox. It already includes the gear reduction,
+ *       so getAngularPosition() and getAngularVelocity() return WHEEL radians and rad/s for drive,
+ *       and MODULE radians and rad/s for turn. They are NOT motor rotations or RPM.
+ *   <li>This class only converts wheel radians to meters, using the wheel radius.
  * </ul>
- * Do NOT use the ModuleConstants encoder factors here
- * (DRIVING_ENCODER_POSITION_FACTOR, DRIVING_ENCODER_VELOCITY_FACTOR,
- * TURNING_ENCODER_POSITION_FACTOR). They convert SPARK native units and are only
- * correct in SwerveModuleIOSpark.
+ *
+ * Do NOT use the ModuleConstants encoder factors here (DRIVING_ENCODER_POSITION_FACTOR,
+ * DRIVING_ENCODER_VELOCITY_FACTOR, TURNING_ENCODER_POSITION_FACTOR). They convert SPARK native
+ * units and are only correct in SwerveModuleIOSpark.
  */
 public class SwerveModuleIOWpilibSim implements SwerveModuleIO {
     // Wheel radius in meters. Converts wheel radians <-> meters:
@@ -66,12 +58,12 @@ public class SwerveModuleIOWpilibSim implements SwerveModuleIO {
 
     // Drive velocity PID. Setpoint and measurement: wheel rad/s. Output: volts.
     // DRIVE_SIM_P is in volts per (wheel rad/s) of error.
-    private final PIDController driveController = new PIDController(
-            SwerveSimConstants.DRIVE_SIM_P, 0, SwerveSimConstants.DRIVE_SIM_D);
+    private final PIDController driveController =
+            new PIDController(SwerveSimConstants.DRIVE_SIM_P, 0, SwerveSimConstants.DRIVE_SIM_D);
     // Turn position PID. Setpoint and measurement: module radians. Output: volts.
     // TURN_SIM_P is in volts per radian of error.
-    private final PIDController turnController = new PIDController(
-            SwerveSimConstants.TURN_SIM_P, 0, SwerveSimConstants.TURN_SIM_D);
+    private final PIDController turnController =
+            new PIDController(SwerveSimConstants.TURN_SIM_P, 0, SwerveSimConstants.TURN_SIM_D);
 
     // Drive feedforward in volts: kS (V) * sign + kV (V per wheel rad/s) * wheel
     // rad/s
@@ -87,21 +79,23 @@ public class SwerveModuleIOWpilibSim implements SwerveModuleIO {
         // The reduction comes from ModuleConstants, the same value the real
         // robot uses, so changing the pinion changes the sim too.
         DCMotor driveGearbox = DCMotor.getNeoVortex(1);
-        driveSim = new DCMotorSim(
-                Models.singleJointedArmFromPhysicalConstants(
-                        driveGearbox,
-                        SwerveSimConstants.DRIVE_MOMENT_OF_INERTIA,
-                        ModuleConstants.DRIVING_MOTOR_REDUCTION),
-                driveGearbox);
+        driveSim =
+                new DCMotorSim(
+                        Models.singleJointedArmFromPhysicalConstants(
+                                driveGearbox,
+                                SwerveSimConstants.DRIVE_MOMENT_OF_INERTIA,
+                                ModuleConstants.DRIVING_MOTOR_REDUCTION),
+                        driveGearbox);
 
         // Turn: NEO 550. Same arguments: motor, kg*m^2, gear reduction.
         DCMotor turnGearbox = DCMotor.getNeo550(1);
-        turnSim = new DCMotorSim(
-                Models.singleJointedArmFromPhysicalConstants(
-                        turnGearbox,
-                        SwerveSimConstants.TURN_MOMENT_OF_INERTIA,
-                        SwerveSimConstants.TURNING_MOTOR_REDUCTION),
-                turnGearbox);
+        turnSim =
+                new DCMotorSim(
+                        Models.singleJointedArmFromPhysicalConstants(
+                                turnGearbox,
+                                SwerveSimConstants.TURN_MOMENT_OF_INERTIA,
+                                SwerveSimConstants.TURNING_MOTOR_REDUCTION),
+                        turnGearbox);
 
         // Enable wrapping for turn PID. The range is in RADIANS (-pi to pi), which
         // matches the turn setpoint and measurement units. The controller takes the
@@ -122,7 +116,8 @@ public class SwerveModuleIOWpilibSim implements SwerveModuleIO {
             // 1. Run the PID loops (the SPARKs would do this on the real robot).
             // Drive - measurement: driveSim.getAngularVelocity() -> wheel rad/s,
             // setpoint: wheel rad/s, result: volts
-            driveAppliedVolts = driveFFVolts + driveController.calculate(driveSim.getAngularVelocity());
+            driveAppliedVolts =
+                    driveFFVolts + driveController.calculate(driveSim.getAngularVelocity());
             // Turn - measurement: turnSim.getAngularPosition() -> module radians,
             // setpoint: module radians, result: volts
             turnAppliedVolts = turnController.calculate(turnSim.getAngularPosition());
@@ -142,7 +137,7 @@ public class SwerveModuleIOWpilibSim implements SwerveModuleIO {
         states.driveAppliedVolts = driveAppliedVolts;
         states.driveCurrentAmps = Math.abs(driveSim.getCurrentDraw()); // amps
 
-        states.turnAngleRad = getTurnEncoderPosition();
+        states.turnPositionRadians = getTurnEncoderPosition();
         states.turnAppliedVolts = turnAppliedVolts;
         states.turnCurrentAmps = Math.abs(turnSim.getCurrentDraw()); // amps
 
@@ -173,13 +168,13 @@ public class SwerveModuleIOWpilibSim implements SwerveModuleIO {
     }
 
     @Override
-    public void setDriveEncoderPosition(double positionMeters) {
+    public void resetDrivePosition(double positionMeters) {
         // meters / meters = wheel radians. setState expects (radians, rad/s).
         driveSim.setState(positionMeters / WHEEL_RADIUS_METERS, driveSim.getAngularVelocity());
     }
 
     @Override
-    public void setDesiredDriveSpeedMPS(double speedMetersPerSec) {
+    public void setDriveVelocityMetersPerSec(double speedMetersPerSec) {
         // m/s / meters = wheel rad/s. This matches the PID measurement,
         // driveSim.getAngularVelocity() (wheel rad/s).
         // (The real SPARK closed loop uses motor RPM instead; that is why
@@ -190,12 +185,13 @@ public class SwerveModuleIOWpilibSim implements SwerveModuleIO {
 
         // Feedforward in volts. DRIVE_SIM_KS is volts; DRIVE_SIM_KV is volts per
         // (wheel rad/s).
-        driveFFVolts = SwerveSimConstants.DRIVE_SIM_KS * Math.signum(wheelRadPerSec)
-                + SwerveSimConstants.DRIVE_SIM_KV * wheelRadPerSec;
+        driveFFVolts =
+                SwerveSimConstants.DRIVE_SIM_KS * Math.signum(wheelRadPerSec)
+                        + SwerveSimConstants.DRIVE_SIM_KV * wheelRadPerSec;
     }
 
     @Override
-    public void setDesiredTurnAngle(double angleRad) {
+    public void setTurnPositionRadians(double angleRad) {
         // Radians. Matches the PID measurement, turnSim.getAngularPosition() (module
         // radians), and the continuous input range (-pi to pi).
         turnController.setSetpoint(angleRad);

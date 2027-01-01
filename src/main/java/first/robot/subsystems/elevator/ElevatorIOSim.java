@@ -1,13 +1,12 @@
-
 package first.robot.subsystems.elevator;
 
 import com.revrobotics.sim.SparkMaxSim;
-import org.wpilib.simulation.ElevatorSim;
-import org.wpilib.system.RobotController;
 import first.robot.Constants;
 import first.robot.util.SimBattery;
+import org.wpilib.simulation.ElevatorSim;
+import org.wpilib.system.RobotController;
 
-public class ElevatorIOSim extends ElevatorIOReal {
+public class ElevatorIOSim extends ElevatorIOSpark {
     private final SparkMaxSim sparkSim;
     private final ElevatorSim elevatorSim;
 
@@ -16,16 +15,17 @@ public class ElevatorIOSim extends ElevatorIOReal {
 
         sparkSim = new SparkMaxSim(motor, config.motor());
 
-        elevatorSim = new ElevatorSim(
-            config.motor(),
-            config.gearRatio(),
-            config.carriageMassKg(),
-            config.drumRadiusMeters(),
-            config.minHeightMeters(),
-            config.maxHeightMeters(),
-            true, // Simulate gravity!
-            0.0   // Starting height (meters)
-        );
+        elevatorSim =
+                new ElevatorSim(
+                        config.motor(),
+                        config.gearRatio(),
+                        config.carriageMassKg(),
+                        config.drumRadiusMeters(),
+                        config.minHeightMeters(),
+                        config.maxHeightMeters(),
+                        true, // Simulate gravity!
+                        0.0 // Starting height (meters)
+                        );
     }
 
     @Override
@@ -55,4 +55,3 @@ public class ElevatorIOSim extends ElevatorIOReal {
         super.updateStates(states);
     }
 }
-

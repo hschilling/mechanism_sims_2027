@@ -1,4 +1,3 @@
-
 package first.robot.subsystems.flywheel;
 
 import com.revrobotics.PersistMode;
@@ -8,10 +7,10 @@ import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
-
 import first.robot.util.SparkFollowers;
 
-public class FlywheelIOReal implements FlywheelIO {
+public class FlywheelIOSpark implements FlywheelIO {
+    protected final FlywheelConfig config;
     protected final SparkMax motor;
     protected final RelativeEncoder encoder;
 
@@ -19,7 +18,8 @@ public class FlywheelIOReal implements FlywheelIO {
     // Second motor that copies the leader's output, or null if there is only one
     protected final SparkMax followerMotor;
 
-    public FlywheelIOReal(FlywheelConfig config) {
+    public FlywheelIOSpark(FlywheelConfig config) {
+        this.config = config;
         // REVLib 2027: SparkMax constructor takes a CANPort first
         motor = new SparkMax(config.canPort(), config.canId(), MotorType.kBrushless);
         encoder = motor.getEncoder();
@@ -31,9 +31,13 @@ public class FlywheelIOReal implements FlywheelIO {
                 PersistMode.kPersistParameters);
         controller = motor.getClosedLoopController();
 
-        followerMotor = SparkFollowers.createFollower(
-                config.canPort(), config.followerCanId(), motor,
-                config.sparkConfig(), config.followerInverted());
+        followerMotor =
+                SparkFollowers.createFollower(
+                        config.canPort(),
+                        config.followerCanId(),
+                        motor,
+                        config.sparkConfig(),
+                        config.followerInverted());
     }
 
     @Override
@@ -52,11 +56,8 @@ public class FlywheelIOReal implements FlywheelIO {
         motor.setVoltage(volts);
     }
 
-
-   @Override
+    @Override
     public void setVelocityRpm(double targetRpm) {
         controller.setSetpoint(targetRpm, ControlType.kVelocity);
     }
-
-
 }

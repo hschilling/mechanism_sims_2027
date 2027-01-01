@@ -1,13 +1,12 @@
-
 package first.robot.subsystems.arm;
 
 import com.revrobotics.sim.SparkMaxSim;
-import org.wpilib.simulation.SingleJointedArmSim;
-import org.wpilib.system.RobotController;
 import first.robot.Constants;
 import first.robot.util.SimBattery;
+import org.wpilib.simulation.SingleJointedArmSim;
+import org.wpilib.system.RobotController;
 
-public class ArmIOSim extends ArmIOReal {
+public class ArmIOSim extends ArmIOSpark {
     private final SparkMaxSim sparkSim;
     private final SingleJointedArmSim armSim;
 
@@ -16,16 +15,17 @@ public class ArmIOSim extends ArmIOReal {
 
         sparkSim = new SparkMaxSim(motor, config.motor());
 
-        armSim = new SingleJointedArmSim(
-            config.motor(),
-            config.gearRatio(),
-            config.moiKgMetersSq(),
-            config.armLengthMeters(),
-            config.minAngleRadians(),
-            config.maxAngleRadians(),
-            true,                     // Simulate gravity!
-            config.minAngleRadians()  // Starting angle (0.0 rad = horizontal)
-        );
+        armSim =
+                new SingleJointedArmSim(
+                        config.motor(),
+                        config.gearRatio(),
+                        config.moiKgMetersSq(),
+                        config.armLengthMeters(),
+                        config.minAngleRadians(),
+                        config.maxAngleRadians(),
+                        true, // Simulate gravity!
+                        config.minAngleRadians() // Starting angle (0.0 rad = horizontal)
+                        );
     }
 
     @Override
@@ -55,4 +55,3 @@ public class ArmIOSim extends ArmIOReal {
         super.updateStates(states);
     }
 }
-

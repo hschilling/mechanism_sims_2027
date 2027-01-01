@@ -1,40 +1,39 @@
 package first.robot.subsystems.drive;
 
+import first.robot.subsystems.drive.SwerveModuleIO.SwerveModuleIOStates;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.util.Units;
 import org.wpilib.telemetry.Telemetry;
 
-import first.robot.subsystems.drive.SwerveModuleIO.SwerveModuleIOStates;
-
 /**
- * One swerve module. This is the layer that sits on top of
- * {@link SwerveModuleIO}. Same name and role as SwerveModule in the team's
- * main 2027 repo.
+ * One swerve module. This is the layer that sits on top of {@link SwerveModuleIO}. Same name and
+ * role as SwerveModule in the team's main 2027 repo.
  *
- * <p>
- * Everything here is the same on the real robot and in simulation:
+ * <p>Everything here is the same on the real robot and in simulation:
+ *
  * <ul>
- * <li>converting between the RAW encoder angle and the CHASSIS-relative angle
- * (the chassis angular offset)</li>
- * <li>optimizing the target so the module never turns more than 90 degrees</li>
- * <li>cosine scaling of the drive speed while the module is still turning</li>
- * <li>telemetry (same keys for sim and real, so logs can be compared)</li>
+ *   <li>converting between the RAW encoder angle and the CHASSIS-relative angle (the chassis
+ *       angular offset)
+ *   <li>optimizing the target so the module never turns more than 90 degrees
+ *   <li>cosine scaling of the drive speed while the module is still turning
+ *   <li>telemetry (same keys for sim and real, so logs can be compared)
  * </ul>
+ *
  * The IO below only runs motors, so a fix here applies to both sim and real.
  *
  * <h2>Two angle frames</h2>
+ *
  * <ul>
- * <li><b>Raw / encoder frame</b>: what the turn encoder reads. This is what
- * {@link SwerveModuleIO} uses.</li>
- * <li><b>Chassis frame</b>: 0 = robot forward. This is what Drive, kinematics,
- * and odometry use.</li>
+ *   <li><b>Raw / encoder frame</b>: what the turn encoder reads. This is what {@link
+ *       SwerveModuleIO} uses.
+ *   <li><b>Chassis frame</b>: 0 = robot forward. This is what Drive, kinematics, and odometry use.
  * </ul>
+ *
  * {@code chassisAngle = rawAngle - chassisAngularOffset}
  *
- * <p>
- * Units: meters, m/s, radians (Rotation2d stores radians internally).
+ * <p>Units: meters, m/s, radians (Rotation2d stores radians internally).
  */
 public class SwerveModule {
     private final SwerveModuleIO io;
@@ -49,12 +48,10 @@ public class SwerveModule {
     private SwerveModuleVelocity desiredVelocity = new SwerveModuleVelocity(0.0, Rotation2d.ZERO);
 
     /**
-     * @param io                      the hardware or sim layer for this module
-     * @param chassisAngularOffsetRad angle between the module's encoder zero and
-     *                                the robot's forward direction, in radians
-     *                                (SwerveModuleConfig.chassisAngularOffset())
-     * @param name                    short name used for telemetry keys, e.g.
-     *                                "FrontLeft"
+     * @param io the hardware or sim layer for this module
+     * @param chassisAngularOffsetRad angle between the module's encoder zero and the robot's
+     *     forward direction, in radians (SwerveModuleConfig.chassisAngularOffset())
+     * @param name short name used for telemetry keys, e.g. "FrontLeft"
      */
     public SwerveModule(SwerveModuleIO io, double chassisAngularOffsetRad, String name) {
         this.io = io;
@@ -68,7 +65,7 @@ public class SwerveModule {
         // Start the drive distance at 0 m, then read the sensors once so
         // getPosition() is correct right away (Drive uses it to start odometry
         // before the first periodic() loop).
-        io.setDriveEncoderPosition(0.0);
+        io.resetDrivePosition(0.0);
         io.updateStates(states);
 
         // Start the logged target at the current angle so the dashboard doesn't show a
@@ -77,8 +74,8 @@ public class SwerveModule {
     }
 
     /**
-     * Call once per loop, BEFORE reading positions for odometry. Reads the
-     * sensors (and steps the physics in sim), then logs telemetry.
+     * Call once per loop, BEFORE reading positions for odometry. Reads the sensors (and steps the
+     * physics in sim), then logs telemetry.
      */
     public void updateStates() {
         io.updateStates(states);
@@ -97,16 +94,15 @@ public class SwerveModule {
     }
 
     /**
-     * SwerveModule angle in the CHASSIS frame, in radians.
-     * raw encoder angle (rad) - chassis angular offset (rad).
+     * SwerveModule angle in the CHASSIS frame, in radians. raw encoder angle (rad) - chassis
+     * angular offset (rad).
      */
     private double getChassisAngleRad() {
-        return states.turnAngleRad - chassisAngularOffsetRad;
+        return states.turnPositionRadians - chassisAngularOffsetRad;
     }
 
     /**
-     * Current speed and direction of the module, from the latest
-     * {@link #updateStates()} reading.
+     * Current speed and direction of the module, from the latest {@link #updateStates()} reading.
      *
      * @return speed in m/s, angle in the CHASSIS frame
      */
@@ -117,8 +113,8 @@ public class SwerveModule {
     }
 
     /**
-     * Current distance and direction of the module, from the latest
-     * {@link #updateStates()} reading. Used by odometry.
+     * Current distance and direction of the module, from the latest {@link #updateStates()}
+     * reading. Used by odometry.
      *
      * @return distance in meters, angle in the CHASSIS frame
      */
@@ -132,7 +128,7 @@ public class SwerveModule {
      * Commands the module.
      *
      * @param newDesiredVelocity speed in m/s and angle in the CHASSIS frame (what
-     *                           kinematics.toWheelVelocities() returns)
+     *     kinematics.toWheelVelocities() returns)
      */
     public void setDesiredVelocity(SwerveModuleVelocity newDesiredVelocity) {
         if (newDesiredVelocity == null) {
@@ -141,13 +137,15 @@ public class SwerveModule {
 
         // 1. Chassis frame -> raw encoder frame: add the chassis angular offset
         // (radians). After this, every angle below is in the RAW encoder frame.
-        SwerveModuleVelocity target = new SwerveModuleVelocity(
-                newDesiredVelocity.velocity, // m/s, unchanged
-                newDesiredVelocity.angle.plus(Rotation2d.fromRadians(chassisAngularOffsetRad)));
+        SwerveModuleVelocity target =
+                new SwerveModuleVelocity(
+                        newDesiredVelocity.velocity, // m/s, unchanged
+                        newDesiredVelocity.angle.plus(
+                                Rotation2d.fromRadians(chassisAngularOffsetRad)));
 
         // Where the module is pointing now, raw encoder frame (radians), from
         // this loop's updateStates().
-        Rotation2d currentRawAngle = Rotation2d.fromRadians(states.turnAngleRad);
+        Rotation2d currentRawAngle = Rotation2d.fromRadians(states.turnPositionRadians);
 
         // 2. optimize(): if the target is more than 90 degrees away, turn to the
         // opposite angle and drive backwards instead.
@@ -156,15 +154,15 @@ public class SwerveModule {
         target = target.optimize(currentRawAngle).cosineScale(currentRawAngle);
 
         // 4. Send to the hardware, in m/s and radians (raw encoder frame).
-        io.setDesiredDriveSpeedMPS(target.velocity);
-        io.setDesiredTurnAngle(target.angle.getRadians()); // getRadians(): -pi to pi
+        io.setDriveVelocityMetersPerSec(target.velocity);
+        io.setTurnPositionRadians(target.angle.getRadians()); // getRadians(): -pi to pi
 
         desiredVelocity = newDesiredVelocity;
     }
 
     /** Resets the drive distance to 0 meters. Does not touch the turn angle. */
     public void resetEncoders() {
-        io.setDriveEncoderPosition(0.0);
+        io.resetDrivePosition(0.0);
         // Also update the saved reading, so getPosition() returns 0 m right away.
         // Drive.resetEncoders() reads positions immediately after this to re-sync
         // odometry; without this line it would get the old distance until the

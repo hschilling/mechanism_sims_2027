@@ -1,11 +1,10 @@
-
 package first.robot.subsystems.elevator;
 
+import first.robot.Constants;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.telemetry.Telemetry;
-import first.robot.Constants;
 
 public class Elevator extends SubsystemBase {
     private final ElevatorIO io;
@@ -13,7 +12,8 @@ public class Elevator extends SubsystemBase {
     private final ElevatorVisual visual;
 
     // Max speed = 1.0 m/s, max acceleration = 2.0 m/s^2
-    private final TrapezoidProfile profile = new TrapezoidProfile(new TrapezoidProfile.Constraints(1.0, 2.0));
+    private final TrapezoidProfile profile =
+            new TrapezoidProfile(new TrapezoidProfile.Constraints(1.0, 2.0));
 
     private TrapezoidProfile.State profileGoal = new TrapezoidProfile.State(0.0, 0.0);
     private TrapezoidProfile.State profileSetpoint = new TrapezoidProfile.State(0.0, 0.0);
@@ -40,7 +40,8 @@ public class Elevator extends SubsystemBase {
         if (closedLoopActive) {
             // Advance the smooth motion profile by 20 ms and send the intermediate setpoint
             // to PID
-            profileSetpoint = profile.calculate(Constants.LOOP_PERIOD_SECONDS, profileSetpoint, profileGoal);
+            profileSetpoint =
+                    profile.calculate(Constants.LOOP_PERIOD_SECONDS, profileSetpoint, profileGoal);
             io.setPositionMeters(profileSetpoint.position);
         }
 
@@ -56,8 +57,7 @@ public class Elevator extends SubsystemBase {
     }
 
     /**
-     * Runs the elevator at a fixed voltage while held, then stops (pausing
-     * closed-loop control).
+     * Runs the elevator at a fixed voltage while held, then stops (pausing closed-loop control).
      */
     public Command runVoltageCommand(double volts) {
         return startEnd(
@@ -75,22 +75,22 @@ public class Elevator extends SubsystemBase {
     }
 
     /**
-     * Smoothly moves the elevator to (and holds) a target height using
-     * TrapezoidProfile + onboard PID.
+     * Smoothly moves the elevator to (and holds) a target height using TrapezoidProfile + onboard
+     * PID.
      */
     public Command goToHeightCommand(double meters) {
-        return runOnce(() -> {
-            // If we were previously stopped or in manual voltage mode, sync the profile's
-            // starting state to where the elevator actually is right now so it doesn't
-            // jump.
-            if (!closedLoopActive) {
-                profileSetpoint = new TrapezoidProfile.State(
-                        states.positionMeters,
-                        states.velocityMetersPerSec);
-            }
-            profileGoal = new TrapezoidProfile.State(meters, 0.0);
-            closedLoopActive = true;
-        });
+        return runOnce(
+                () -> {
+                    // If we were previously stopped or in manual voltage mode, sync the profile's
+                    // starting state to where the elevator actually is right now so it doesn't
+                    // jump.
+                    if (!closedLoopActive) {
+                        profileSetpoint =
+                                new TrapezoidProfile.State(
+                                        states.positionMeters, states.velocityMetersPerSec);
+                    }
+                    profileGoal = new TrapezoidProfile.State(meters, 0.0);
+                    closedLoopActive = true;
+                });
     }
-
 }

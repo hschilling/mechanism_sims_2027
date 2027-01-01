@@ -1,4 +1,3 @@
-
 package first.robot.subsystems.elevator;
 
 import org.wpilib.smartdashboard.Mechanism2d;
@@ -26,21 +25,19 @@ public class ElevatorVisual {
 
         // Static gray mast showing the full travel range (0.0 m to maxHeightMeters)
         MechanismRoot2d mastRoot = mech.getRoot("ElevatorMast", 0.8, 0.2);
-        mastRoot.append(
-            new MechanismLigament2d("Mast", maxHeightMeters, 90.0, 6.0, COLOR_MAST)
-        );
+        mastRoot.append(new MechanismLigament2d("Mast", maxHeightMeters, 90.0, 6.0, COLOR_MAST));
 
         // Moving elevator carriage (grows upward from 0.2)
         MechanismRoot2d carriageRoot = mech.getRoot("ElevatorCarriage", 0.8, 0.2);
-        carriage = carriageRoot.append(
-            new MechanismLigament2d("Carriage", 0.0, 90.0, 20.0, COLOR_MOVING)
-        );
+        carriage =
+                carriageRoot.append(
+                        new MechanismLigament2d("Carriage", 0.0, 90.0, 20.0, COLOR_MOVING));
 
         // Yellow Target Height bar right next to the carriage
         MechanismRoot2d targetRoot = mech.getRoot("ElevatorTarget", 1.2, 0.2);
-        targetBar = targetRoot.append(
-            new MechanismLigament2d("TargetHeight", 0.0, 90.0, 14.0, COLOR_TARGET)
-        );
+        targetBar =
+                targetRoot.append(
+                        new MechanismLigament2d("TargetHeight", 0.0, 90.0, 14.0, COLOR_TARGET));
     }
 
     public void update(double actualMeters, double targetMeters) {
@@ -57,4 +54,3 @@ public class ElevatorVisual {
         Telemetry.log(logKey, mech);
     }
 }
-

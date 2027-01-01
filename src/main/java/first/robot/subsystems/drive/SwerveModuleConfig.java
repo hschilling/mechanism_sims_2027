@@ -1,14 +1,11 @@
-
 package first.robot.subsystems.drive;
 
 import com.revrobotics.spark.FeedbackSensor;
+import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
-
 import first.robot.Constants.ModuleConstants;
-
 import org.wpilib.hardware.bus.CANPort;
-import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 
 public record SwerveModuleConfig(
         CANPort canPort,
@@ -18,26 +15,27 @@ public record SwerveModuleConfig(
         SparkFlexConfig driveConfig,
         SparkMaxConfig turnConfig) {
 
-    public static SwerveModuleConfig alpha(int driveCanId, int turnCanId, double chassisAngularOffset ) {
+    public static SwerveModuleConfig alpha(
+            int driveCanId, int turnCanId, double chassisAngularOffset) {
         // Use module constants to calculate the feed forward gain. The SPARK closed
         // loop runs in native units (RPM), so kV is volts per motor RPM.
         double nominalVoltage = 12.0;
-        double drivingVelocityFeedForward = nominalVoltage / (ModuleConstants.DRIVING_MOTOR_FREE_SPEED_RPS * 60.0);
+        double drivingVelocityFeedForward =
+                nominalVoltage / (ModuleConstants.DRIVING_MOTOR_FREE_SPEED_RPS * 60.0);
 
         SparkFlexConfig drivingConfig = new SparkFlexConfig();
         SparkMaxConfig turningConfig = new SparkMaxConfig();
+        drivingConfig.idleMode(IdleMode.kBrake).smartCurrentLimit(50);
         drivingConfig
-                .idleMode(IdleMode.kBrake)
-                .smartCurrentLimit(50);
-        drivingConfig.closedLoop
+                .closedLoop
                 .feedbackSensor(FeedbackSensor.kPrimaryEncoder)
                 // These are example gains you may need to them for your own robot!
                 .pid(0.000, 0, 0)
-                .outputRange(-1, 1).feedForward.kV(drivingVelocityFeedForward);
+                .outputRange(-1, 1)
+                .feedForward
+                .kV(drivingVelocityFeedForward);
 
-        turningConfig
-                .idleMode(IdleMode.kBrake)
-                .smartCurrentLimit(20);
+        turningConfig.idleMode(IdleMode.kBrake).smartCurrentLimit(20);
 
         turningConfig.absoluteEncoder
                 // This applies to REV Through Bore Encoder V2 (use kREV_ThroughBoreEncoder for
@@ -47,7 +45,8 @@ public record SwerveModuleConfig(
                 // direction of the steering motor in the MAXSwerve SwerveModule.
                 .inverted(true);
 
-        turningConfig.closedLoop
+        turningConfig
+                .closedLoop
                 .feedbackSensor(FeedbackSensor.kAbsoluteEncoder)
                 // These are example gains you may need to them for your own robot!
                 .pid(1, 0, 0)
@@ -67,5 +66,4 @@ public record SwerveModuleConfig(
                 drivingConfig,
                 turningConfig);
     }
-
 }

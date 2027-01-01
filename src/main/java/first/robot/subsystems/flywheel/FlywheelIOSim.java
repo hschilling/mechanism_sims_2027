@@ -1,34 +1,29 @@
-
 package first.robot.subsystems.flywheel;
 
 import com.revrobotics.sim.SparkMaxSim;
-import org.wpilib.simulation.FlywheelSim;
-import org.wpilib.math.system.Models;
 import first.robot.Constants;
 import first.robot.util.SimBattery;
-
+import org.wpilib.math.system.Models;
 import org.wpilib.math.util.Units;
+import org.wpilib.simulation.FlywheelSim;
 import org.wpilib.system.RobotController;
 
-public class FlywheelIOSim extends FlywheelIOReal {
+public class FlywheelIOSim extends FlywheelIOSpark {
     private final SparkMaxSim sparkSim;
     private final FlywheelSim flywheelSim;
-    private final double gearRatio;
 
     public FlywheelIOSim(FlywheelConfig config) {
-        super(config); // Runs FlywheelIOReal's constructor with Alpha's exact SparkMaxConfig!
-        this.gearRatio = config.gearRatio();
+        super(config); // Runs FlywheelIOSpark's constructor with Alpha's exact SparkMaxConfig!
 
         // 1. Wrap our real SparkMax in a SparkMaxSim
         sparkSim = new SparkMaxSim(motor, config.motor());
 
         // 2. Build the WPILib 2027 Flywheel physics model
-        flywheelSim = new FlywheelSim(
-                Models.flywheelFromPhysicalConstants(
-                        config.motor(),
-                        config.moiKgMetersSq(),
-                        config.gearRatio()),
-                config.motor());
+        flywheelSim =
+                new FlywheelSim(
+                        Models.flywheelFromPhysicalConstants(
+                                config.motor(), config.moiKgMetersSq(), config.gearRatio()),
+                        config.motor());
     }
 
     @Override
@@ -46,9 +41,9 @@ public class FlywheelIOSim extends FlywheelIOReal {
         flywheelSim.update(Constants.LOOP_PERIOD_SECONDS);
 
         // 4. Convert flywheel rad/s -> motor shaft RPM and tick the simulated SPARK MAX
-        double flywheelRpm = Units.radiansPerSecondToRotationsPerMinute(
-                flywheelSim.getAngularVelocity());
-        double motorRpm = flywheelRpm * this.gearRatio;
+        double flywheelRpm =
+                Units.radiansPerSecondToRotationsPerMinute(flywheelSim.getAngularVelocity());
+        double motorRpm = flywheelRpm * config.gearRatio();
         sparkSim.iterate(motorRpm, busVoltage, Constants.LOOP_PERIOD_SECONDS);
 
         // 5. Add the flywheel's battery current to the battery total. Robot.simulationPeriodic()

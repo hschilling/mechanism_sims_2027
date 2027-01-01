@@ -1,18 +1,19 @@
 package first.robot.subsystems.arm;
 
+import first.robot.Constants;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.math.util.Units;
 import org.wpilib.telemetry.Telemetry;
-import first.robot.Constants;
 
 public class Arm extends SubsystemBase {
     private final ArmIO io;
     private final ArmIO.ArmIOStates states = new ArmIO.ArmIOStates();
     private final ArmVisual visual;
     // Max speed = 2.0 rad/s (~115 deg/s), max acceleration = 4.0 rad/s^2
-    private final TrapezoidProfile profile = new TrapezoidProfile(new TrapezoidProfile.Constraints(2.0, 4.0));
+    private final TrapezoidProfile profile =
+            new TrapezoidProfile(new TrapezoidProfile.Constraints(2.0, 4.0));
 
     private TrapezoidProfile.State profileGoal = new TrapezoidProfile.State(0.0, 0.0);
     private TrapezoidProfile.State profileSetpoint = new TrapezoidProfile.State(0.0, 0.0);
@@ -34,15 +35,19 @@ public class Arm extends SubsystemBase {
         io.updateStates(states);
 
         if (closedLoopActive) {
-            profileSetpoint = profile.calculate(Constants.LOOP_PERIOD_SECONDS, profileSetpoint, profileGoal);
+            profileSetpoint =
+                    profile.calculate(Constants.LOOP_PERIOD_SECONDS, profileSetpoint, profileGoal);
             io.setPositionRadians(profileSetpoint.position);
         }
 
         Telemetry.log("Arm/PositionDegrees", Units.radiansToDegrees(states.positionRadians));
         Telemetry.log("Arm/GoalDegrees", Units.radiansToDegrees(profileGoal.position));
         Telemetry.log("Arm/SetpointDegrees", Units.radiansToDegrees(profileSetpoint.position));
-        Telemetry.log("Arm/VelocityDegreesPerSec", Units.radiansToDegrees(states.velocityRadPerSec));
-        Telemetry.log("Arm/SetpointVelocityDegreesPerSec", Units.radiansToDegrees(profileSetpoint.velocity));
+        Telemetry.log(
+                "Arm/VelocityDegreesPerSec", Units.radiansToDegrees(states.velocityRadPerSec));
+        Telemetry.log(
+                "Arm/SetpointVelocityDegreesPerSec",
+                Units.radiansToDegrees(profileSetpoint.velocity));
         Telemetry.log("Arm/ClosedLoopActive", closedLoopActive);
         Telemetry.log("Arm/AppliedVolts", states.appliedVolts);
         Telemetry.log("Arm/CurrentAmps", states.currentAmps);
@@ -50,10 +55,7 @@ public class Arm extends SubsystemBase {
         visual.update(states.positionRadians, profileGoal.position);
     }
 
-    /**
-     * Runs the arm at a fixed voltage while held, then stops (pausing closed-loop
-     * control).
-     */
+    /** Runs the arm at a fixed voltage while held, then stops (pausing closed-loop control). */
     public Command runVoltageCommand(double volts) {
         return startEnd(
                 () -> {
@@ -67,19 +69,18 @@ public class Arm extends SubsystemBase {
     }
 
     /**
-     * Smoothly moves the arm to (and holds) a target angle using TrapezoidProfile +
-     * onboard PID.
+     * Smoothly moves the arm to (and holds) a target angle using TrapezoidProfile + onboard PID.
      */
     public Command goToAngleCommand(double targetRadians) {
-        return runOnce(() -> {
-            if (!closedLoopActive) {
-                profileSetpoint = new TrapezoidProfile.State(
-                        states.positionRadians,
-                        states.velocityRadPerSec);
-            }
-            profileGoal = new TrapezoidProfile.State(targetRadians, 0.0);
-            closedLoopActive = true;
-        });
+        return runOnce(
+                () -> {
+                    if (!closedLoopActive) {
+                        profileSetpoint =
+                                new TrapezoidProfile.State(
+                                        states.positionRadians, states.velocityRadPerSec);
+                    }
+                    profileGoal = new TrapezoidProfile.State(targetRadians, 0.0);
+                    closedLoopActive = true;
+                });
     }
-
 }

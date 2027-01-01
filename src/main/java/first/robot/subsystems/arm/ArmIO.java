@@ -1,4 +1,3 @@
-
 package first.robot.subsystems.arm;
 
 public interface ArmIO {
@@ -10,22 +9,14 @@ public interface ArmIO {
     }
 
     /** Updates the states object with the latest sensor readings. */
-    default void updateStates(ArmIOStates states) {
-    }
+    default void updateStates(ArmIOStates states) {}
 
     /** Runs the arm at a raw open-loop voltage (for testing). */
-    default void setVoltage(double volts) {
-    }
+    default void setVoltage(double volts) {}
 
-    /**
-     * Resets the relative encoder to a known angle in radians (e.g., 0.0 at
-     * horizontal).
-     */
-    default void resetPosition(double positionRadians) {
-    }
+    /** Resets the relative encoder to a known angle in radians (e.g., 0.0 at horizontal). */
+    default void resetPosition(double positionRadians) {}
 
     /** Commands the arm to hold a target angle in radians. */
-    default void setPositionRadians(double targetRadians) {
-    }
-
+    default void setPositionRadians(double targetRadians) {}
 }
