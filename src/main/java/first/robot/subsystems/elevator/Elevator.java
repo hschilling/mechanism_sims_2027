@@ -4,6 +4,7 @@ import first.robot.Constants;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
 import org.wpilib.command2.SubsystemBase;
+import org.wpilib.driverstation.RobotState;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.telemetry.Telemetry;
 
@@ -38,6 +39,13 @@ public class Elevator extends SubsystemBase {
         // 1. Always read sensors, log telemetry, and update the visual—regardless of
         // control mode.
         io.updateStates(states);
+
+        // While disabled the elevator can fall, so drop closed-loop control. The next goTo
+        // command then restarts the profile from the measured height instead of jumping to the
+        // old goal.
+        if (RobotState.isDisabled()) {
+            closedLoopActive = false;
+        }
 
         // 2. Only run the motion profile and send position setpoints when closed-loop
         // mode is active.

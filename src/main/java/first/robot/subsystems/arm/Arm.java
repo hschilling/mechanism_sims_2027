@@ -4,6 +4,7 @@ import first.robot.Constants;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
 import org.wpilib.command2.SubsystemBase;
+import org.wpilib.driverstation.RobotState;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.math.util.Units;
 import org.wpilib.telemetry.Telemetry;
@@ -37,6 +38,12 @@ public class Arm extends SubsystemBase {
     @Override
     public void periodic() {
         io.updateStates(states);
+
+        // While disabled the arm can fall, so drop closed-loop control. The next goTo command
+        // then restarts the profile from the measured angle instead of jumping to the old goal.
+        if (RobotState.isDisabled()) {
+            closedLoopActive = false;
+        }
 
         if (closedLoopActive) {
             profileSetpoint =
