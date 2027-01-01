@@ -2,6 +2,9 @@
 package first.robot.subsystems.arm;
 
 import com.revrobotics.spark.config.SparkMaxConfig;
+
+import first.robot.Constants.CanIDs;
+
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.util.Units;
@@ -52,7 +55,7 @@ public record ArmConfig(
 
         return new ArmConfig(
             CANPort.CAN_S0,
-            22,                           // CAN ID (Flywheel=20, Elevator=21, Arm=22)
+            CanIDs.ARM_CANID,                           // CAN ID (Flywheel=20, Elevator=21, Arm=22)
             DCMotor.getNEO(1),            // 1 REV NEO motor
             gearRatio,
             armLengthMeters,
@@ -82,7 +85,7 @@ public record ArmConfig(
 
         return new ArmConfig(
             CANPort.CAN_S0,
-            22,
+            CanIDs.ARM_CANID,
             DCMotor.getNEO(2), // 2 NEOs!
             gearRatio,
             armLengthMeters,

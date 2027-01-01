@@ -5,6 +5,7 @@ import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.system.DCMotor;
+import first.robot.Constants.CanIDs;
 
 public record FlywheelConfig(
         CANPort canPort, // SystemCore onboard CAN port (e.g., CANPort.CAN_S0)
@@ -26,7 +27,7 @@ public record FlywheelConfig(
 
         return new FlywheelConfig(
                 CANPort.CAN_S0, // SystemCore CAN Bus 0
-                20, // CAN ID
+                CanIDs.FLYWHEEL_CANID, // CAN ID
                 DCMotor.getNEO(1), // 1 REV NEO motor
                 1.0, // 1:1 gear ratio
                 0.004, // Typical single-wheel shooter MOI (kg*m^2)
@@ -42,7 +43,7 @@ public record FlywheelConfig(
 
         return new FlywheelConfig(
                 CANPort.CAN_S0,
-                20,
+                CanIDs.FLYWHEEL_CANID,
                 DCMotor.getNEO(2), // Upgraded to 2 NEOs!
                 1.0,
                 0.006, // Slightly heavier flywheel

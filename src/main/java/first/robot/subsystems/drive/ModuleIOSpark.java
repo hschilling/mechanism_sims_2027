@@ -21,7 +21,7 @@ import com.revrobotics.spark.SparkMax;
 
 import first.robot.Constants.ModuleConstants;
 
-public class ModuleIOSpark {
+public class ModuleIOSpark implements ModuleIO{
   private final SparkFlex m_drivingSpark;
   private final SparkMax m_turningSpark;
 
@@ -41,6 +41,9 @@ public class ModuleIOSpark {
    * MAXSwerve Module built with NEOs, SPARKS MAX, and a Through Bore
    * Encoder.
    */
+
+
+  
   public ModuleIOSpark(ModuleConfig config) {
     m_drivingSpark = new SparkFlex(config.canPort(), config.driveCanId(), MotorType.kBrushless);
     m_turningSpark = new SparkMax(config.canPort(), config.turnCanId(), MotorType.kBrushless);

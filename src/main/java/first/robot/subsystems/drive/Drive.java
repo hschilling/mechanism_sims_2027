@@ -15,6 +15,9 @@ import org.wpilib.math.kinematics.SwerveDriveOdometry;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.util.Units;
+import org.wpilib.smartdashboard.Field2d;
+import org.wpilib.telemetry.Telemetry;
+
 import first.robot.Constants.DriveConstants;
 
 public class Drive extends SubsystemBase {
@@ -53,12 +56,18 @@ public class Drive extends SubsystemBase {
           m_rearRight.getPosition()
       });
 
+  private final Field2d field2d = new Field2d();
+  private Pose2d robotPose;
+
   /** Creates a new DriveSubsystem. */
   public Drive() {
     m_gyro.resetYaw();
 
     // Usage reporting for MAXSwerve template
     HAL.reportUsage("RobotDrive", "REV_MaxSwerve");
+
+    Telemetry.log("field2d", field2d);
+
   }
 
   @Override
@@ -72,6 +81,9 @@ public class Drive extends SubsystemBase {
             m_rearLeft.getPosition(),
             m_rearRight.getPosition()
         });
+
+    robotPose = getPose();
+    field2d.setRobotPose(robotPose);
 
     m_frontLeft.periodic();
     m_frontRight.periodic();
@@ -123,7 +135,6 @@ public class Drive extends SubsystemBase {
     double xVelocityDelivered = xVelocity * DriveConstants.kMaxVelocityMetersPerSecond;
     double yVelocityDelivered = yVelocity * DriveConstants.kMaxVelocityMetersPerSecond;
     double rotDelivered = rot * DriveConstants.kMaxAngularVelocity;
-    System.out.println("rotDelivered = " + rotDelivered);
     var chassisVelocities = new ChassisVelocities(xVelocityDelivered, yVelocityDelivered, rotDelivered);
     if (fieldRelative) {
       chassisVelocities = chassisVelocities.toRobotRelative(m_gyro.getRotation2d());

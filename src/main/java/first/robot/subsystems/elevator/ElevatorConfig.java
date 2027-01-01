@@ -6,6 +6,8 @@ import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.util.Units;
 
+import first.robot.Constants.CanIDs;
+
 public record ElevatorConfig(
         CANPort canPort,
         int canId,
@@ -47,7 +49,7 @@ public record ElevatorConfig(
 
         return new ElevatorConfig(
                 CANPort.CAN_S0,
-                21, // CAN ID (different from Flywheel's 20)
+                CanIDs.ELEVATOR_CANID,
                 DCMotor.getNEO(1), // 1 REV NEO motor
                 gearRatio,
                 5.0, // 5 kg (~11 lb) carriage
@@ -73,7 +75,7 @@ public record ElevatorConfig(
 
         return new ElevatorConfig(
             CANPort.CAN_S0,
-            21,
+            CanIDs.ELEVATOR_CANID,
             DCMotor.getNEO(2),  // Upgraded to 2 NEOs!
             gearRatio,
             7.0,                // Heavier 7 kg carriage

@@ -27,6 +27,12 @@ public final class Constants {
     public static final double kDriveDeadband = 0.05;
   }
 
+  public static class CanIDs {
+    public static int ELEVATOR_CANID = 51 ;
+    public static int FLYWHEEL_CANID = 52 ;
+    public static int ARM_CANID = 53 ;
+    
+  }
   public static final class DriveConstants {
     // Driving Parameters - Note that these are not the maximum capable speeds of
     // the robot, rather the allowed maximum speeds
