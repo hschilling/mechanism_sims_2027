@@ -22,25 +22,45 @@ import first.robot.Constants.DriveConstants;
 
 public class Drive extends SubsystemBase {
   // Create MAXSwerveModules
-  private final ModuleIOSpark m_frontLeft = new ModuleIOSpark(
+  private final ModuleIOSim m_frontLeft = new ModuleIOSim(
       ModuleConfig.alpha(DriveConstants.kFrontLeftDrivingCanId,
           DriveConstants.kFrontLeftTurningCanId,
           DriveConstants.kFrontLeftChassisAngularOffset));
 
-  private final ModuleIOSpark m_frontRight = new ModuleIOSpark(
+  private final ModuleIOSim m_frontRight = new ModuleIOSim(
       ModuleConfig.alpha(DriveConstants.kFrontRightDrivingCanId,
           DriveConstants.kFrontRightTurningCanId,
           DriveConstants.kFrontRightChassisAngularOffset));
 
-  private final ModuleIOSpark m_rearLeft = new ModuleIOSpark(
+  private final ModuleIOSim m_rearLeft = new ModuleIOSim(
       ModuleConfig.alpha(DriveConstants.kRearLeftDrivingCanId,
           DriveConstants.kRearLeftTurningCanId,
           DriveConstants.kRearLeftChassisAngularOffset));
 
-  private final ModuleIOSpark m_rearRight = new ModuleIOSpark(
+  private final ModuleIOSim m_rearRight = new ModuleIOSim(
       ModuleConfig.alpha(DriveConstants.kRearRightDrivingCanId,
           DriveConstants.kRearRightTurningCanId,
           DriveConstants.kRearRightChassisAngularOffset));
+
+  // private final ModuleIOSpark m_frontLeft = new ModuleIOSpark(
+  //     ModuleConfig.alpha(DriveConstants.kFrontLeftDrivingCanId,
+  //         DriveConstants.kFrontLeftTurningCanId,
+  //         DriveConstants.kFrontLeftChassisAngularOffset));
+
+  // private final ModuleIOSpark m_frontRight = new ModuleIOSpark(
+  //     ModuleConfig.alpha(DriveConstants.kFrontRightDrivingCanId,
+  //         DriveConstants.kFrontRightTurningCanId,
+  //         DriveConstants.kFrontRightChassisAngularOffset));
+
+  // private final ModuleIOSpark m_rearLeft = new ModuleIOSpark(
+  //     ModuleConfig.alpha(DriveConstants.kRearLeftDrivingCanId,
+  //         DriveConstants.kRearLeftTurningCanId,
+  //         DriveConstants.kRearLeftChassisAngularOffset));
+
+  // private final ModuleIOSpark m_rearRight = new ModuleIOSpark(
+  //     ModuleConfig.alpha(DriveConstants.kRearRightDrivingCanId,
+  //         DriveConstants.kRearRightTurningCanId,
+  //         DriveConstants.kRearRightChassisAngularOffset));
 
   // The gyro sensor
   private final OnboardIMU m_gyro = new OnboardIMU(OnboardIMU.MountOrientation.FLAT);

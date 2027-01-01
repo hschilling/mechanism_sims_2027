@@ -10,8 +10,6 @@ package first.robot.subsystems.drive;
 import static first.robot.subsystems.drive.DriveConstants.driveMomentOfInertia;
 import static first.robot.subsystems.drive.DriveConstants.driveMotorReduction;
 import static first.robot.subsystems.drive.DriveConstants.driveSimD;
-import static first.robot.subsystems.drive.DriveConstants.driveSimKs;
-import static first.robot.subsystems.drive.DriveConstants.driveSimKv;
 import static first.robot.subsystems.drive.DriveConstants.driveSimP;
 import static first.robot.subsystems.drive.DriveConstants.turnMomentOfInertia;
 import static first.robot.subsystems.drive.DriveConstants.turnMotorReduction;
@@ -20,10 +18,15 @@ import static first.robot.subsystems.drive.DriveConstants.turnSimP;
 
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.Models;
 import org.wpilib.simulation.DCMotorSim;
-import org.wpilib.system.Timer;
+// import org.wpilib.system.Timer;
+import org.wpilib.telemetry.Telemetry;
+
+import first.robot.Constants.ModuleConstants;
 
 /** Physics sim implementation of module IO. */
 public class ModuleIOSim implements ModuleIO {
@@ -37,8 +40,11 @@ public class ModuleIOSim implements ModuleIO {
     private double driveFFVolts = 0.0;
     private double driveAppliedVolts = 0.0;
     private double turnAppliedVolts = 0.0;
+    private ModuleConfig config;
+    private SwerveModuleVelocity m_desiredVelocity = new SwerveModuleVelocity(0.0, new Rotation2d());
 
-    public ModuleIOSim() {
+    public ModuleIOSim(ModuleConfig config) {
+        this.config = config;
         // Create drive and turn sim models
         DCMotor driveGearbox = DCMotor.getNeoVortex(1);
         driveSim = new DCMotorSim(
@@ -92,35 +98,117 @@ public class ModuleIOSim implements ModuleIO {
         inputs.turnAppliedVolts = turnAppliedVolts;
         inputs.turnCurrentAmps = Math.abs(turnSim.getCurrentDraw());
 
-        // Update odometry inputs (50Hz because high-frequency odometry in sim doesn't
-        // matter)
-        inputs.odometryTimestamps = new double[] { Timer.getMonotonicTimestamp() };
-        inputs.odometryDrivePositionsRad = new double[] { inputs.drivePositionRad };
-        inputs.odometryTurnPositions = new Rotation2d[] { inputs.turnPosition };
+        // // Update odometry inputs (50Hz because high-frequency odometry in sim
+        // doesn't
+        // // matter)
+        // inputs.odometryTimestamps = new double[] { Timer.getMonotonicTimestamp() };
+        // inputs.odometryDrivePositionsRad = new double[] { inputs.drivePositionRad };
+        // inputs.odometryTurnPositions = new Rotation2d[] { inputs.turnPosition };
     }
 
-    @Override
-    public void setDriveOpenLoop(double output) {
-        driveClosedLoop = false;
-        driveAppliedVolts = output;
+    /* From REV template */
+    /**
+     * Returns the turning encoder angle in radians, without the chassis offset.
+     */
+    private double getTurningAngle() {
+        Rotation2d turnPosition = new Rotation2d(turnSim.getAngularPosition());
+        // return m_turningEncoder.getPosition().get() *
+        // ModuleConstants.kTurningEncoderPositionFactor;
+        return turnPosition.getRadians() * ModuleConstants.kTurningEncoderPositionFactor;
     }
 
-    @Override
-    public void setTurnOpenLoop(double output) {
-        turnClosedLoop = false;
-        turnAppliedVolts = output;
+  /**
+   * Returns the current velocity of the module.
+   *
+   * @return The current velocity of the module.
+   */
+  public SwerveModuleVelocity getVelocity() {
+    // Apply chassis angular offset to the encoder position to get the position
+    // relative to the chassis.
+    return new SwerveModuleVelocity(
+        driveSim.getAngularVelocity() * ModuleConstants.kDrivingEncoderVelocityFactor,
+        Rotation2d.fromRadians(getTurningAngle() - config.chassisAngularOffset()));
+  }
+
+    /**
+     * Returns the current position of the module.
+     *
+     * @return The current position of the module.
+     */
+    public SwerveModulePosition getPosition() {
+        // Apply chassis angular offset to the encoder position to get the position
+        // relative to the chassis.
+        return new SwerveModulePosition(
+                driveSim.getAngularPosition() * ModuleConstants.kDrivingEncoderPositionFactor,
+                Rotation2d.fromRadians(getTurningAngle() - config.chassisAngularOffset()));
     }
 
-    @Override
-    public void setDriveVelocity(double velocityRadPerSec) {
-        driveClosedLoop = true;
-        driveFFVolts = driveSimKs * Math.signum(velocityRadPerSec) + driveSimKv * velocityRadPerSec;
-        driveController.setSetpoint(velocityRadPerSec);
+    /**
+     * Sets the desired velocity for the module.
+     *
+     * @param desiredVelocity Desired velocity with velocity and angle.
+     */
+    public void setDesiredVelocity(SwerveModuleVelocity desiredVelocity) {
+        // Apply chassis angular offset to the desired velocity.
+        SwerveModuleVelocity correctedDesiredVelocity = new SwerveModuleVelocity(
+                desiredVelocity.velocity,
+                desiredVelocity.angle.plus(Rotation2d.fromRadians(config.chassisAngularOffset())));
+
+        Rotation2d encoderRotation = Rotation2d.fromRadians(getTurningAngle());
+
+        // Optimize the desired velocity to avoid spinning further than 90 degrees, then
+        // scale velocity
+        // by cosine of angle error. This scales down movement perpendicular to the
+        // desired direction of
+        // travel that can occur when modules change directions. This results in
+        // smoother driving.
+        SwerveModuleVelocity velocity = correctedDesiredVelocity.optimize(encoderRotation).cosineScale(encoderRotation);
+
+        // Command driving and turning SPARKS towards their respective setpoints. The
+        // SPARK closed
+        // loop runs in native units (RPM and rotations).
+        driveController.setSetpoint(
+                velocity.velocity / ModuleConstants.kDrivingEncoderVelocityFactor);
+        turnController.setSetpoint(
+                velocity.angle.getRadians() / ModuleConstants.kTurningEncoderPositionFactor);
+
+        m_desiredVelocity = desiredVelocity;
     }
 
-    @Override
-    public void setTurnPosition(Rotation2d rotation) {
-        turnClosedLoop = true;
-        turnController.setSetpoint(rotation.getRadians());
+    /** Zeroes all the SwerveModule encoders. */
+    public void resetEncoders() {
+        turnSim.setAngle(0);
     }
+
+    public void periodic() {
+        Telemetry.log("Swerve/TurnVoltage/" + Integer.toString(config.turnCanId()), turnSim.getInputVoltage());
+    }
+
+    /* from 6328 */
+
+    // @Override
+    // public void setDriveOpenLoop(double output) {
+    // driveClosedLoop = false;
+    // driveAppliedVolts = output;
+    // }
+
+    // @Override
+    // public void setTurnOpenLoop(double output) {
+    // turnClosedLoop = false;
+    // turnAppliedVolts = output;
+    // }
+
+    // @Override
+    // public void setDriveVelocity(double velocityRadPerSec) {
+    // driveClosedLoop = true;
+    // driveFFVolts = driveSimKs * Math.signum(velocityRadPerSec) + driveSimKv *
+    // velocityRadPerSec;
+    // driveController.setSetpoint(velocityRadPerSec);
+    // }
+
+    // @Override
+    // public void setTurnPosition(Rotation2d rotation) {
+    // turnClosedLoop = true;
+    // turnController.setSetpoint(rotation.getRadians());
+    // }
 }
