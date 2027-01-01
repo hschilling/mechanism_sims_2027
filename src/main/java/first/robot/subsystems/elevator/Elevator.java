@@ -40,7 +40,7 @@ public class Elevator extends SubsystemBase {
         if (closedLoopActive) {
             // Advance the smooth motion profile by 20 ms and send the intermediate setpoint
             // to PID
-            profileSetpoint = profile.calculate(Constants.kLoopPeriodSeconds, profileSetpoint, profileGoal);
+            profileSetpoint = profile.calculate(Constants.LOOP_PERIOD_SECONDS, profileSetpoint, profileGoal);
             io.setPositionMeters(profileSetpoint.position);
         }
 
@@ -51,6 +51,7 @@ public class Elevator extends SubsystemBase {
         Telemetry.log("Elevator/AppliedVolts", states.appliedVolts);
         Telemetry.log("Elevator/CurrentAmps", states.currentAmps);
         Telemetry.log("Elevator/SetpointVelocityMetersPerSec", profileSetpoint.velocity);
+        Telemetry.log("Elevator/ClosedLoopActive", closedLoopActive);
         visual.update(states.positionMeters, profileGoal.position);
     }
 

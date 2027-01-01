@@ -10,6 +10,8 @@ import org.wpilib.driverstation.DriverStation;
 import org.wpilib.framework.TimedRobot;
 import org.wpilib.system.DataLogManager;
 
+import first.robot.util.SimBattery;
+
 /**
  * The methods in this class are called automatically corresponding to each
  * mode, as described in
@@ -29,8 +31,8 @@ public class Robot extends TimedRobot {
    */
   public Robot() {
     // Set the loop period from Constants, so every class that reads
-    // Constants.kLoopPeriodSeconds uses the same value as getPeriod().
-    super(Constants.kLoopPeriodSeconds);
+    // Constants.LOOP_PERIOD_SECONDS uses the same value as getPeriod().
+    super(Constants.LOOP_PERIOD_SECONDS);
     DataLogManager.start(); // /u/logs on USB, else /home/systemcore/logs
     DriverStation.startDataLog(DataLogManager.getLog(), true); // DS state + joysticks
     // Instantiate our RobotContainer. This will perform all our button bindings,
@@ -129,5 +131,8 @@ public class Robot extends TimedRobot {
   /** This function is called periodically whilst in simulation. */
   @Override
   public void simulationPeriodic() {
+    // Runs after robotPeriodic(), so every sim IO has already added its current
+    // this loop. Sags the battery voltage by the total of all of them.
+    SimBattery.update();
   }
 }

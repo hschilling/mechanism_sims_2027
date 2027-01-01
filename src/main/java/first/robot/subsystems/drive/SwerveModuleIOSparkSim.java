@@ -12,6 +12,7 @@ import com.revrobotics.sim.SparkMaxSim;
 import first.robot.Constants;
 import first.robot.Constants.ModuleConstants;
 import first.robot.Constants.SwerveSimConstants;
+import first.robot.util.SimBattery;
 
 /**
  * Simulation of one MAXSwerve module that runs the REAL robot code.
@@ -28,7 +29,7 @@ import first.robot.Constants.SwerveSimConstants;
  * <p>
  * The alternative is {@link SwerveModuleIOWpilibSim}, which does not use REV's
  * simulator and has its own sim-only gains. Pick one with
- * {@code SwerveSimConstants.kUseRevSparkSim}.
+ * {@code SwerveSimConstants.USE_REV_SPARK_SIM}.
  *
  * <h2>Each loop</h2>
  * <ol>
@@ -75,44 +76,54 @@ public class SwerveModuleIOSparkSim extends SwerveModuleIOSpark {
         // input give the right current. Without this, the sim would think the
         // motor is nearly stalled and the 20 A current limit would cut in.
         turnSparkSim = new SparkMaxSim(
-                m_turningSpark, turnMotor.withReduction(SwerveSimConstants.kTurningMotorReduction));
+                m_turningSpark, turnMotor.withReduction(SwerveSimConstants.TURNING_MOTOR_REDUCTION));
 
         // Physics. Arguments: motor, moment of inertia (kg*m^2), gear reduction
         // (motor turns per output turn). Same physics as SwerveModuleIOWpilibSim.
         driveSim = new DCMotorSim(
                 Models.singleJointedArmFromPhysicalConstants(
                         driveMotor,
-                        SwerveSimConstants.kDriveMomentOfInertia,
-                        ModuleConstants.kDrivingMotorReduction),
+                        SwerveSimConstants.DRIVE_MOMENT_OF_INERTIA,
+                        ModuleConstants.DRIVING_MOTOR_REDUCTION),
                 driveMotor);
         turnSim = new DCMotorSim(
                 Models.singleJointedArmFromPhysicalConstants(
                         turnMotor,
-                        SwerveSimConstants.kTurnMomentOfInertia,
-                        SwerveSimConstants.kTurningMotorReduction),
+                        SwerveSimConstants.TURN_MOMENT_OF_INERTIA,
+                        SwerveSimConstants.TURNING_MOTOR_REDUCTION),
                 turnMotor);
     }
 
     @Override
     public void updateStates(SwerveModuleIOStates states) {
         double busVoltage = RobotController.getBatteryVoltage(); // volts
-        double dt = Constants.kLoopPeriodSeconds; // seconds
+        double dt = Constants.LOOP_PERIOD_SECONDS; // seconds
 
-        // Drive: SPARK applied output (-1 to 1) * bus volts = volts into physics
-        driveSim.setInputVoltage(driveSparkSim.getAppliedOutput() * busVoltage);
+        // Drive: SPARK applied output (-1 to 1) * bus volts = volts into physics.
+        // Save the duty cycle now: iterate() below changes it for the next loop.
+        double driveDutyCycle = driveSparkSim.getAppliedOutput();
+        driveSim.setInputVoltage(driveDutyCycle * busVoltage);
         driveSim.update(dt);
         // wheel rad/s -> wheel RPM -> MOTOR RPM (drive feedback is on the motor)
         double wheelRpm = Units.radiansPerSecondToRotationsPerMinute(driveSim.getAngularVelocity());
-        double driveMotorRpm = wheelRpm * ModuleConstants.kDrivingMotorReduction;
+        double driveMotorRpm = wheelRpm * ModuleConstants.DRIVING_MOTOR_REDUCTION;
         driveSparkSim.iterate(driveMotorRpm, busVoltage, dt);
 
         // Turn: same steps
-        turnSim.setInputVoltage(turnSparkSim.getAppliedOutput() * busVoltage);
+        double turnDutyCycle = turnSparkSim.getAppliedOutput();
+        turnSim.setInputVoltage(turnDutyCycle * busVoltage);
         turnSim.update(dt);
         // module rad/s -> MODULE RPM (turn feedback is the absolute encoder on the
         // module output)
         double moduleRpm = Units.radiansPerSecondToRotationsPerMinute(turnSim.getAngularVelocity());
         turnSparkSim.iterate(moduleRpm, busVoltage, dt);
+
+        // Add both motors' battery current to the battery total.
+        // Robot.simulationPeriodic() sags the battery once per loop using the sum of
+        // ALL mechanisms and the drive. SimBattery turns motor current into battery
+        // current with the duty cycle.
+        SimBattery.addMotorCurrent(driveSim.getCurrentDraw(), driveDutyCycle);
+        SimBattery.addMotorCurrent(turnSim.getCurrentDraw(), turnDutyCycle);
 
         // Read everything back through the real code and unit conversions
         super.updateStates(states);
@@ -132,7 +143,7 @@ public class SwerveModuleIOSparkSim extends SwerveModuleIOSpark {
         if (driveSparkSim != null) {
             // meters / (meters per motor rotation) = motor rotations, which is what
             // SparkSim.setPosition expects
-            driveSparkSim.setPosition(positionMeters / ModuleConstants.kDrivingEncoderPositionFactor);
+            driveSparkSim.setPosition(positionMeters / ModuleConstants.DRIVING_ENCODER_POSITION_FACTOR);
         }
     }
 }

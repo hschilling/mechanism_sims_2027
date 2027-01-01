@@ -10,7 +10,7 @@ public class GyroIOOnboardIMU implements GyroIO {
   private final double sign; // +1.0 normal, -1.0 if the gyro is mounted reversed
 
   public GyroIOOnboardIMU() {
-    if (DriveConstants.kGyroReversed) {
+    if (DriveConstants.GYRO_REVERSED) {
       sign = -1.0;
     } else {
       sign = 1.0;

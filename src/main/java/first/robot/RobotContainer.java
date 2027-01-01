@@ -97,9 +97,9 @@ public class RobotContainer {
         // Turning is controlled by the X axis of the right stick.
         new RunCommand(
             () -> drive.drive(
-                -MathUtil.applyDeadband(driverController.getLeftY(), OperatorConstants.kDriveDeadband),
-                -MathUtil.applyDeadband(driverController.getLeftX(), OperatorConstants.kDriveDeadband),
-                -MathUtil.applyDeadband(driverController.getRightX(), OperatorConstants.kDriveDeadband),
+                -MathUtil.applyDeadband(driverController.getLeftY(), OperatorConstants.DRIVE_DEADBAND),
+                -MathUtil.applyDeadband(driverController.getLeftX(), OperatorConstants.DRIVE_DEADBAND),
+                -MathUtil.applyDeadband(driverController.getRightX(), OperatorConstants.DRIVE_DEADBAND),
                 true,
                 m_period),
             drive));

@@ -180,35 +180,35 @@ public class BuildSubsystem {
         // TODO: beta and comp have no module config of their own yet, so every
         // robot uses SwerveModuleConfig.alpha().
         return new Drive(
-                buildSwerveModule(SwerveModuleConfig.alpha(DriveConstants.kFrontLeftDrivingCanId,
-                        DriveConstants.kFrontLeftTurningCanId,
-                        DriveConstants.kFrontLeftChassisAngularOffset), "FrontLeft"),
-                buildSwerveModule(SwerveModuleConfig.alpha(DriveConstants.kFrontRightDrivingCanId,
-                        DriveConstants.kFrontRightTurningCanId,
-                        DriveConstants.kFrontRightChassisAngularOffset), "FrontRight"),
-                buildSwerveModule(SwerveModuleConfig.alpha(DriveConstants.kRearLeftDrivingCanId,
-                        DriveConstants.kRearLeftTurningCanId,
-                        DriveConstants.kRearLeftChassisAngularOffset), "RearLeft"),
-                buildSwerveModule(SwerveModuleConfig.alpha(DriveConstants.kRearRightDrivingCanId,
-                        DriveConstants.kRearRightTurningCanId,
-                        DriveConstants.kRearRightChassisAngularOffset), "RearRight"),
+                buildSwerveModule(SwerveModuleConfig.alpha(DriveConstants.FRONT_LEFT_DRIVING_CANID,
+                        DriveConstants.FRONT_LEFT_TURNING_CANID,
+                        DriveConstants.FRONT_LEFT_CHASSIS_ANGULAR_OFFSET_RADIANS), "FrontLeft"),
+                buildSwerveModule(SwerveModuleConfig.alpha(DriveConstants.FRONT_RIGHT_DRIVING_CANID,
+                        DriveConstants.FRONT_RIGHT_TURNING_CANID,
+                        DriveConstants.FRONT_RIGHT_CHASSIS_ANGULAR_OFFSET_RADIANS), "FrontRight"),
+                buildSwerveModule(SwerveModuleConfig.alpha(DriveConstants.REAR_LEFT_DRIVING_CANID,
+                        DriveConstants.REAR_LEFT_TURNING_CANID,
+                        DriveConstants.REAR_LEFT_CHASSIS_ANGULAR_OFFSET_RADIANS), "RearLeft"),
+                buildSwerveModule(SwerveModuleConfig.alpha(DriveConstants.REAR_RIGHT_DRIVING_CANID,
+                        DriveConstants.REAR_RIGHT_TURNING_CANID,
+                        DriveConstants.REAR_RIGHT_CHASSIS_ANGULAR_OFFSET_RADIANS), "RearRight"),
                 gyroIO);
     }
 
     /**
      * Wraps the right SwerveModuleIO for this robot in a SwerveModule. In sim,
-     * SwerveSimConstants.kUseRevSparkSim picks which simulation to use.
+     * SwerveSimConstants.USE_REV_SPARK_SIM picks which simulation to use.
      */
     private SwerveModule buildSwerveModule(SwerveModuleConfig config, String name) {
         SwerveModuleIO io;
         if (robotType != RobotType.SIM) {
             io = new SwerveModuleIOSpark(config);
-        } else if (SwerveSimConstants.kUseRevSparkSim) {
+        } else if (SwerveSimConstants.USE_REV_SPARK_SIM) {
             io = new SwerveModuleIOSparkSim(config);
         } else {
             io = new SwerveModuleIOWpilibSim(config);
         }
-        return new SwerveModule(io, name);
+        return new SwerveModule(io, config.chassisAngularOffset(), name);
     }
 
 }

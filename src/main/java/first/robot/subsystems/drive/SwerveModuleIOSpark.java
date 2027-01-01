@@ -35,9 +35,9 @@ import first.robot.Constants.ModuleConstants;
  * radians) with the ModuleConstants factors. This is the ONLY class where
  * those factors belong.
  * <ul>
- * <li>kDrivingEncoderPositionFactor: meters per motor rotation</li>
- * <li>kDrivingEncoderVelocityFactor: (m/s) per motor RPM</li>
- * <li>kTurningEncoderPositionFactor: radians per rotation (2*pi)</li>
+ * <li>DRIVING_ENCODER_POSITION_FACTOR: meters per motor rotation</li>
+ * <li>DRIVING_ENCODER_VELOCITY_FACTOR: (m/s) per motor RPM</li>
+ * <li>TURNING_ENCODER_POSITION_FACTOR: radians per rotation (2*pi)</li>
  * </ul>
  */
 public class SwerveModuleIOSpark implements SwerveModuleIO {
@@ -50,8 +50,6 @@ public class SwerveModuleIOSpark implements SwerveModuleIO {
 
   private final SparkClosedLoopController m_drivingClosedLoopController;
   private final SparkClosedLoopController m_turningClosedLoopController;
-
-  private final double m_chassisAngularOffset; // radians
 
   public SwerveModuleIOSpark(SwerveModuleConfig config) {
     m_drivingSpark = new SparkFlex(config.canPort(), config.driveCanId(), MotorType.kBrushless);
@@ -70,8 +68,6 @@ public class SwerveModuleIOSpark implements SwerveModuleIO {
         PersistMode.kPersistParameters);
     m_turningSpark.configure(config.turnConfig(), ResetMode.kResetSafeParameters,
         PersistMode.kPersistParameters);
-
-    m_chassisAngularOffset = config.chassisAngularOffset();
   }
 
   @Override
@@ -87,29 +83,26 @@ public class SwerveModuleIOSpark implements SwerveModuleIO {
     states.turnCurrentAmps = m_turningSpark.getOutputCurrent().get(); // amps
   }
 
-  @Override
-  public double getDriveEncoderPosition() {
+  private double getDriveEncoderPosition() {
     // motor rotations * (meters per motor rotation) = meters
-    return m_drivingEncoder.getPosition().get() * ModuleConstants.kDrivingEncoderPositionFactor;
+    return m_drivingEncoder.getPosition().get() * ModuleConstants.DRIVING_ENCODER_POSITION_FACTOR;
   }
 
-  @Override
-  public double getDriveEncoderSpeedMPS() {
+  private double getDriveEncoderSpeedMPS() {
     // motor RPM * ((m/s) per motor RPM) = m/s
-    return m_drivingEncoder.getVelocity().get() * ModuleConstants.kDrivingEncoderVelocityFactor;
+    return m_drivingEncoder.getVelocity().get() * ModuleConstants.DRIVING_ENCODER_VELOCITY_FACTOR;
   }
 
-  @Override
-  public double getTurnEncoderPosition() {
+  private double getTurnEncoderPosition() {
     // module rotations (0 to 1) * (2*pi radians per rotation) = radians (0 to 2*pi)
-    return m_turningEncoder.getPosition().get() * ModuleConstants.kTurningEncoderPositionFactor;
+    return m_turningEncoder.getPosition().get() * ModuleConstants.TURNING_ENCODER_POSITION_FACTOR;
   }
 
   @Override
   public void setDriveEncoderPosition(double positionMeters) {
     // meters / (meters per motor rotation) = motor rotations (what the SPARK
     // expects)
-    m_drivingEncoder.setPosition(positionMeters / ModuleConstants.kDrivingEncoderPositionFactor);
+    m_drivingEncoder.setPosition(positionMeters / ModuleConstants.DRIVING_ENCODER_POSITION_FACTOR);
   }
 
   @Override
@@ -117,7 +110,7 @@ public class SwerveModuleIOSpark implements SwerveModuleIO {
     // kVelocity setpoint is in the SPARK's native velocity unit: MOTOR RPM.
     // m/s / ((m/s) per motor RPM) = motor RPM
     m_drivingClosedLoopController.setSetpoint(
-        speedMetersPerSec / ModuleConstants.kDrivingEncoderVelocityFactor, ControlType.kVelocity);
+        speedMetersPerSec / ModuleConstants.DRIVING_ENCODER_VELOCITY_FACTOR, ControlType.kVelocity);
   }
 
   @Override
@@ -126,11 +119,6 @@ public class SwerveModuleIOSpark implements SwerveModuleIO {
     // radians / (2*pi radians per rotation) = rotations. Negative values are OK
     // because position wrapping (0 to 1) is enabled in SwerveModuleConfig.
     m_turningClosedLoopController.setSetpoint(
-        angleRad / ModuleConstants.kTurningEncoderPositionFactor, ControlType.kPosition);
-  }
-
-  @Override
-  public double getChassisAngularOffset() {
-    return m_chassisAngularOffset; // radians
+        angleRad / ModuleConstants.TURNING_ENCODER_POSITION_FACTOR, ControlType.kPosition);
   }
 }

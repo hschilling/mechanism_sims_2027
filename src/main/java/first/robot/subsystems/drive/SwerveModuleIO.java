@@ -13,7 +13,7 @@ package first.robot.subsystems.drive;
  *         SwerveModuleIOSpark  real robot (SPARK Flex drive, SPARK MAX turn)
  *         SwerveModuleIOSparkSim  sim: real SPARK code in REV's SPARK simulator
  *         SwerveModuleIOWpilibSim sim: WPILib-only physics and PID
- *         (pick a sim with SwerveSimConstants.kUseRevSparkSim)
+ *         (pick a sim with SwerveSimConstants.USE_REV_SPARK_SIM)
  * </pre>
  *
  * This is the same pattern as SwerveModule / SwerveModuleIO in the team's
@@ -53,19 +53,15 @@ public interface SwerveModuleIO {
 
     /**
      * Called once per loop. Reads the sensors into {@code states}. The sim
-     * implementation also steps its physics here, so this MUST be called every
-     * loop or the simulated robot will not move.
+     * implementations also step their physics here, so this MUST be called
+     * every loop or the simulated robot will not move.
+     *
+     * <p>
+     * This is the ONLY way sensor readings leave the IO layer: SwerveModule
+     * reads position, speed, and angle from {@code states}, never by asking the
+     * IO directly. Same as the arm, elevator, flywheel, and gyro IO.
      */
     public void updateStates(SwerveModuleIOStates states);
-
-    /** @return drive distance in meters */
-    public double getDriveEncoderPosition();
-
-    /** @return drive speed in m/s */
-    public double getDriveEncoderSpeedMPS();
-
-    /** @return raw turn angle in radians (no chassis offset applied) */
-    public double getTurnEncoderPosition();
 
     /** Sets the drive distance reading, in meters (usually 0). */
     public void setDriveEncoderPosition(double positionMeters);
@@ -75,10 +71,4 @@ public interface SwerveModuleIO {
 
     /** Runs the turn motor closed loop to this raw angle, in radians. */
     public void setDesiredTurnAngle(double angleRad);
-
-    /**
-     * @return angle, in radians, between the module's encoder zero and the
-     *         chassis forward direction. Comes from SwerveModuleConfig.
-     */
-    public double getChassisAngularOffset();
 }

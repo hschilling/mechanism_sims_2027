@@ -34,15 +34,15 @@ public class Arm extends SubsystemBase {
         io.updateStates(states);
 
         if (closedLoopActive) {
-            profileSetpoint = profile.calculate(Constants.kLoopPeriodSeconds, profileSetpoint, profileGoal);
+            profileSetpoint = profile.calculate(Constants.LOOP_PERIOD_SECONDS, profileSetpoint, profileGoal);
             io.setPositionRadians(profileSetpoint.position);
         }
 
         Telemetry.log("Arm/PositionDegrees", Units.radiansToDegrees(states.positionRadians));
         Telemetry.log("Arm/GoalDegrees", Units.radiansToDegrees(profileGoal.position));
         Telemetry.log("Arm/SetpointDegrees", Units.radiansToDegrees(profileSetpoint.position));
-        Telemetry.log("Arm/VelocityRadPerSec", states.velocityRadPerSec);
-        Telemetry.log("Arm/SetpointVelocityRadPerSec", profileSetpoint.velocity);
+        Telemetry.log("Arm/VelocityDegreesPerSec", Units.radiansToDegrees(states.velocityRadPerSec));
+        Telemetry.log("Arm/SetpointVelocityDegreesPerSec", Units.radiansToDegrees(profileSetpoint.velocity));
         Telemetry.log("Arm/ClosedLoopActive", closedLoopActive);
         Telemetry.log("Arm/AppliedVolts", states.appliedVolts);
         Telemetry.log("Arm/CurrentAmps", states.currentAmps);

@@ -22,7 +22,7 @@ public record SwerveModuleConfig(
         // Use module constants to calculate the feed forward gain. The SPARK closed
         // loop runs in native units (RPM), so kV is volts per motor RPM.
         double nominalVoltage = 12.0;
-        double drivingVelocityFeedForward = nominalVoltage / (ModuleConstants.kDrivingMotorFreeSpeedRps * 60.0);
+        double drivingVelocityFeedForward = nominalVoltage / (ModuleConstants.DRIVING_MOTOR_FREE_SPEED_RPS * 60.0);
 
         SparkFlexConfig drivingConfig = new SparkFlexConfig();
         SparkMaxConfig turningConfig = new SparkMaxConfig();

@@ -44,7 +44,7 @@ import first.robot.Constants.DriveConstants;
  * </pre>
  *
  * Module order everywhere (arrays, kinematics): front left, front right,
- * rear left, rear right. This must match DriveConstants.kDriveKinematics.
+ * rear left, rear right. This must match DriveConstants.DRIVE_KINEMATICS.
  */
 public class Drive extends SubsystemBase {
   private final SwerveModule m_frontLeft;
@@ -88,14 +88,14 @@ public class Drive extends SubsystemBase {
     m_lastModulePositions = getModulePositions();
     m_lastTimestamp = Timer.getTimestamp();
     m_odometry = new SwerveDriveOdometry(
-        DriveConstants.kDriveKinematics,
+        DriveConstants.DRIVE_KINEMATICS,
         m_rawGyroRotation,
         m_lastModulePositions);
 
     // Usage reporting for MAXSwerve template
     HAL.reportUsage("RobotDrive", "REV_MaxSwerve");
 
-    Telemetry.log("field2d", field2d);
+    Telemetry.log("Drive/Field", field2d);
   }
 
   @Override
@@ -121,7 +121,7 @@ public class Drive extends SubsystemBase {
       // No gyro (sim, or gyro failed): use the angle change from the kinematics
       // and the module position changes since the last loop.
       // toTwist2d expects module distances in meters; twist.dtheta is radians.
-      Twist2d twist = DriveConstants.kDriveKinematics.toTwist2d(m_lastModulePositions, modulePositions);
+      Twist2d twist = DriveConstants.DRIVE_KINEMATICS.toTwist2d(m_lastModulePositions, modulePositions);
       m_rawGyroRotation = m_rawGyroRotation.plus(new Rotation2d(twist.dtheta));
       // rad / seconds = rad/s. Skip the divide if dt is ~0 (avoids divide-by-zero).
       if (dt > 1e-6) {
@@ -194,9 +194,9 @@ public class Drive extends SubsystemBase {
    */
   public void drive(double xVelocity, double yVelocity, double rot, boolean fieldRelative, double period) {
     // Convert the commanded velocities into the correct units for the drivetrain
-    double xVelocityDelivered = xVelocity * DriveConstants.kMaxVelocityMetersPerSecond;
-    double yVelocityDelivered = yVelocity * DriveConstants.kMaxVelocityMetersPerSecond;
-    double rotDelivered = rot * DriveConstants.kMaxAngularVelocity;
+    double xVelocityDelivered = xVelocity * DriveConstants.MAX_VELOCITY_METERS_PER_SEC;
+    double yVelocityDelivered = yVelocity * DriveConstants.MAX_VELOCITY_METERS_PER_SEC;
+    double rotDelivered = rot * DriveConstants.MAX_ANGULAR_VELOCITY_RAD_PER_SEC;
     var chassisVelocities = new ChassisVelocities(xVelocityDelivered, yVelocityDelivered, rotDelivered);
     if (fieldRelative) {
       // Field heading from the pose, not the raw gyro (see getRotation()).
@@ -205,8 +205,8 @@ public class Drive extends SubsystemBase {
     chassisVelocities = chassisVelocities.discretize(period);
 
     var swerveModuleVelocities = SwerveDriveKinematics.desaturateWheelVelocities(
-        DriveConstants.kDriveKinematics.toWheelVelocities(chassisVelocities),
-        DriveConstants.kMaxVelocityMetersPerSecond);
+        DriveConstants.DRIVE_KINEMATICS.toWheelVelocities(chassisVelocities),
+        DriveConstants.MAX_VELOCITY_METERS_PER_SEC);
     m_frontLeft.setDesiredVelocity(swerveModuleVelocities[0]);
     m_frontRight.setDesiredVelocity(swerveModuleVelocities[1]);
     m_rearLeft.setDesiredVelocity(swerveModuleVelocities[2]);
@@ -230,7 +230,7 @@ public class Drive extends SubsystemBase {
    */
   // public void setModuleVelocities(SwerveModuleVelocity[] desiredVelocities) {
   //   var velocities = SwerveDriveKinematics.desaturateWheelVelocities(
-  //       desiredVelocities, DriveConstants.kMaxVelocityMetersPerSecond);
+  //       desiredVelocities, DriveConstants.MAX_VELOCITY_METERS_PER_SEC);
   //   m_frontLeft.setDesiredVelocity(velocities[0]);
   //   m_frontRight.setDesiredVelocity(velocities[1]);
   //   m_rearLeft.setDesiredVelocity(velocities[2]);

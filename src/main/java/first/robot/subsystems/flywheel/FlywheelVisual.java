@@ -46,7 +46,7 @@ public class FlywheelVisual {
   public void update(double actualRpm, double targetRpm) {
     // Update spinning spoke angle (RPM -> deg/sec -> deg per 20 ms loop)
     double degPerSec = actualRpm * 6.0;
-    wheelAngleDeg = (wheelAngleDeg + degPerSec * Constants.kLoopPeriodSeconds) % 360.0;
+    wheelAngleDeg = (wheelAngleDeg + degPerSec * Constants.LOOP_PERIOD_SECONDS) % 360.0;
     wheelSpoke.setAngle(wheelAngleDeg);
 
     // Update bar heights

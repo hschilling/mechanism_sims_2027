@@ -2,11 +2,10 @@
 package first.robot.subsystems.elevator;
 
 import com.revrobotics.sim.SparkMaxSim;
-import org.wpilib.simulation.BatterySim;
 import org.wpilib.simulation.ElevatorSim;
-import org.wpilib.simulation.RoboRioSim;
 import org.wpilib.system.RobotController;
 import first.robot.Constants;
+import first.robot.util.SimBattery;
 
 public class ElevatorIOSim extends ElevatorIOReal {
     private final SparkMaxSim sparkSim;
@@ -35,21 +34,22 @@ public class ElevatorIOSim extends ElevatorIOReal {
         double busVoltage = RobotController.getBatteryVoltage();
 
         // 2. Feed SPARK MAX output voltage into the elevator physics model
-        double appliedVolts = sparkSim.getAppliedOutput() * busVoltage;
+        //    Save the duty cycle now: iterate() below changes it for the next loop.
+        double dutyCycle = sparkSim.getAppliedOutput(); // -1 to 1
+        double appliedVolts = dutyCycle * busVoltage;
         elevatorSim.setInputVoltage(appliedVolts);
 
         // 3. Step physics forward by 20 ms
-        elevatorSim.update(Constants.kLoopPeriodSeconds);
+        elevatorSim.update(Constants.LOOP_PERIOD_SECONDS);
 
         // 4. Convert linear velocity (m/s) -> native motor shaft RPM for SparkMaxSim
         double motorRpm = elevatorSim.getVelocity() * config.motorRotationsPerMeter() * 60.0;
-        sparkSim.iterate(motorRpm, busVoltage, Constants.kLoopPeriodSeconds);
+        sparkSim.iterate(motorRpm, busVoltage, Constants.LOOP_PERIOD_SECONDS);
 
-        // 5. Simulate battery voltage sag
-        //    (In WPILib 2027 Beta+, RoboRioSim -> SystemcoreSim, getCurrentDraw() -> getSupplyCurrent())
-        RoboRioSim.setVInVoltage(
-            BatterySim.calculateDefaultBatteryLoadedVoltage(elevatorSim.getCurrentDraw())
-        );
+        // 5. Add the elevator's battery current to the battery total. Robot.simulationPeriodic()
+        //    sags the battery once per loop using the sum of ALL mechanisms and the drive.
+        //    SimBattery turns motor current into battery current with the duty cycle.
+        SimBattery.addMotorCurrent(elevatorSim.getCurrentDraw(), dutyCycle);
 
         // 6. Populate states using the exact same getters & meter conversions as the real robot
         super.updateStates(states);

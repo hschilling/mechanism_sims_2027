@@ -27,7 +27,7 @@ public class GyroIOPigeon2 implements GyroIO {
   // How often the Pigeon sends yaw, in Hz (times per second).
   private static final double YAW_UPDATE_FREQUENCY_HZ = 100.0;
 
-  private final Pigeon2 pigeon = new Pigeon2(DriveConstants.kPigeonCanId, new CANBus(CANPort.CAN_S0));
+  private final Pigeon2 pigeon = new Pigeon2(DriveConstants.PIGEON_CANID, new CANBus(CANPort.CAN_S0));
   private final StatusSignal<Angle> yaw = pigeon.getYaw();
   private final StatusSignal<AngularVelocity> yawVelocity = pigeon.getAngularVelocityZWorld();
 

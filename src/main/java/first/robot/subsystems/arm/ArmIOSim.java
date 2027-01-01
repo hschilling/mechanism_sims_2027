@@ -2,11 +2,10 @@
 package first.robot.subsystems.arm;
 
 import com.revrobotics.sim.SparkMaxSim;
-import org.wpilib.simulation.BatterySim;
-import org.wpilib.simulation.RoboRioSim;
 import org.wpilib.simulation.SingleJointedArmSim;
 import org.wpilib.system.RobotController;
 import first.robot.Constants;
+import first.robot.util.SimBattery;
 
 public class ArmIOSim extends ArmIOReal {
     private final SparkMaxSim sparkSim;
@@ -35,21 +34,22 @@ public class ArmIOSim extends ArmIOReal {
         double busVoltage = RobotController.getBatteryVoltage();
 
         // 2. Feed SPARK MAX output voltage into the arm physics model
-        double appliedVolts = sparkSim.getAppliedOutput() * busVoltage;
+        //    Save the duty cycle now: iterate() below changes it for the next loop.
+        double dutyCycle = sparkSim.getAppliedOutput(); // -1 to 1
+        double appliedVolts = dutyCycle * busVoltage;
         armSim.setInputVoltage(appliedVolts);
 
         // 3. Step physics forward by 20 ms
-        armSim.update(Constants.kLoopPeriodSeconds);
+        armSim.update(Constants.LOOP_PERIOD_SECONDS);
 
         // 4. Convert angular velocity (rad/s) -> native motor shaft RPM for SparkMaxSim
         double motorRpm = armSim.getVelocity() * config.motorRotationsPerRadian() * 60.0;
-        sparkSim.iterate(motorRpm, busVoltage, Constants.kLoopPeriodSeconds);
+        sparkSim.iterate(motorRpm, busVoltage, Constants.LOOP_PERIOD_SECONDS);
 
-        // 5. Simulate battery voltage sag
-        //    (In WPILib 2027 Beta+, RoboRioSim -> SystemcoreSim, getCurrentDraw() -> getSupplyCurrent())
-        RoboRioSim.setVInVoltage(
-            BatterySim.calculateDefaultBatteryLoadedVoltage(armSim.getCurrentDraw())
-        );
+        // 5. Add the arm's battery current to the battery total. Robot.simulationPeriodic()
+        //    sags the battery once per loop using the sum of ALL mechanisms and the drive.
+        //    SimBattery turns motor current into battery current with the duty cycle.
+        SimBattery.addMotorCurrent(armSim.getCurrentDraw(), dutyCycle);
 
         // 6. Populate states using the exact same getters & conversions as the real robot
         super.updateStates(states);
