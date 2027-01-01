@@ -185,3 +185,7 @@ compile_commands.json
 
 # Eclipse generated file for annotation processors
 .factorypath
+
+# Local review notes and issue drafts (kept on disk, not in the repo)
+*REVIEW*.md
+*_ISSUE.md
