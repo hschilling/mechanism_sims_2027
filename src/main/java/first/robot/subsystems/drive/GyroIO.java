@@ -19,4 +19,7 @@ public interface GyroIO {
   }
 
   public default void updateInputs(GyroIOInputs inputs) {}
+
+  /** Sets the current yaw to zero. */
+  public default void resetYaw() {}
 }

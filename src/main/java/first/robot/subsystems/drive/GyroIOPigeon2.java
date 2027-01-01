@@ -44,4 +44,9 @@ public class GyroIOPigeon2 implements GyroIO {
     inputs.yawPosition = Rotation2d.fromDegrees(yaw.getValueAsDouble());
     inputs.yawVelocityRadPerSec = Units.degreesToRadians(yawVelocity.getValueAsDouble());
   }
+
+  @Override
+  public void resetYaw() {
+    pigeon.setYaw(0.0);
+  }
 }
