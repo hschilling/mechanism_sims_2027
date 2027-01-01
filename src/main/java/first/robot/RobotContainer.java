@@ -34,7 +34,7 @@ public class RobotContainer {
   private final Flywheel flywheel;
   private final Elevator elevator;
   private final Arm arm;
-  private final Drive drive = new Drive();
+  private final Drive drive;
 
   private final CommandXboxController driverController = new CommandXboxController(
       OperatorConstants.DRIVER_CONTROLLER_PORT);
@@ -54,6 +54,7 @@ public class RobotContainer {
 
     elevator = buildSubsystem.buildElevator();
     arm = buildSubsystem.buildArm();
+    drive = buildSubsystem.buildDrive();
 
     // Configure the trigger bindings
     configureBindings();

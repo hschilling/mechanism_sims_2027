@@ -10,7 +10,7 @@ import first.robot.Constants.ModuleConstants;
 import org.wpilib.hardware.bus.CANPort;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 
-public record ModuleConfig(
+public record SwerveModuleConfig(
         CANPort canPort,
         int driveCanId,
         int turnCanId,
@@ -18,7 +18,7 @@ public record ModuleConfig(
         SparkFlexConfig driveConfig,
         SparkMaxConfig turnConfig) {
 
-    public static ModuleConfig alpha(int driveCanId, int turnCanId, double chassisAngularOffset ) {
+    public static SwerveModuleConfig alpha(int driveCanId, int turnCanId, double chassisAngularOffset ) {
         // Use module constants to calculate the feed forward gain. The SPARK closed
         // loop runs in native units (RPM), so kV is volts per motor RPM.
         double nominalVoltage = 12.0;
@@ -44,7 +44,7 @@ public record ModuleConfig(
                 // V1):
                 // .apply(EncoderPreset.kREV_ThroughBoreEncoderV2)
                 // Invert the turning encoder, since the output shaft rotates in the opposite
-                // direction of the steering motor in the MAXSwerve Module.
+                // direction of the steering motor in the MAXSwerve SwerveModule.
                 .inverted(true);
 
         turningConfig.closedLoop
@@ -59,7 +59,7 @@ public record ModuleConfig(
                 .positionWrappingEnabled(true)
                 .positionWrappingInputRange(0, 1);
 
-        return new ModuleConfig(
+        return new SwerveModuleConfig(
                 CANPort.CAN_S0,
                 driveCanId,
                 turnCanId,

@@ -3,14 +3,14 @@ package first.robot.subsystems.flywheel;
 
 public interface FlywheelIO {
     // A simple data container for everything the flywheel reports back to our code
-    class FlywheelIOInputs {
+    class FlywheelIOStates {
         public double velocityRpm = 0.0;
         public double appliedVolts = 0.0;
         public double currentAmps = 0.0;
     }
 
-    /** Updates the inputs object with the latest sensor readings. */
-    default void updateInputs(FlywheelIOInputs inputs) {}
+    /** Updates the states object with the latest sensor readings. */
+    default void updateStates(FlywheelIOStates states) {}
 
     /** Runs the flywheel at a raw open-loop voltage (for testing). */
     default void setVoltage(double volts) {}

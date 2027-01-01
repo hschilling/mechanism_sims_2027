@@ -6,11 +6,12 @@ import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.util.Units;
 import org.wpilib.telemetry.Telemetry;
 
-import first.robot.subsystems.drive.ModuleIO.ModuleIOStates;
+import first.robot.subsystems.drive.SwerveModuleIO.SwerveModuleIOStates;
 
 /**
- * One swerve module. This is the layer that sits on top of {@link ModuleIO}.
- * The main 2027 repo calls this class SwerveModule.
+ * One swerve module. This is the layer that sits on top of
+ * {@link SwerveModuleIO}. Same name and role as SwerveModule in the team's
+ * main 2027 repo.
  *
  * <p>
  * Everything here is the same on the real robot and in simulation:
@@ -26,7 +27,7 @@ import first.robot.subsystems.drive.ModuleIO.ModuleIOStates;
  * <h2>Two angle frames</h2>
  * <ul>
  * <li><b>Raw / encoder frame</b>: what the turn encoder reads. This is what
- * {@link ModuleIO} uses.</li>
+ * {@link SwerveModuleIO} uses.</li>
  * <li><b>Chassis frame</b>: 0 = robot forward. This is what Drive, kinematics,
  * and odometry use.</li>
  * </ul>
@@ -34,15 +35,10 @@ import first.robot.subsystems.drive.ModuleIO.ModuleIOStates;
  *
  * <p>
  * Units: meters, m/s, radians (Rotation2d stores radians internally).
- *
- * <p>
- * Note: {@code java.lang.Module} also exists. Inside this package,
- * {@code Module} means this class. Other packages must
- * {@code import first.robot.subsystems.drive.Module;} explicitly.
  */
-public class Module {
-    private final ModuleIO io;
-    private final ModuleIOStates states = new ModuleIOStates();
+public class SwerveModule {
+    private final SwerveModuleIO io;
+    private final SwerveModuleIOStates states = new SwerveModuleIOStates();
     private final String name;
 
     // Last commanded target, CHASSIS frame, before optimize. Kept for
@@ -53,9 +49,13 @@ public class Module {
      * @param io   the hardware or sim layer for this module
      * @param name short name used for telemetry keys, e.g. "FrontLeft"
      */
-    public Module(ModuleIO io, String name) {
+    public SwerveModule(SwerveModuleIO io, String name) {
         this.io = io;
-        this.name = (name != null) ? name : "Unnamed";
+        if (name != null) {
+            this.name = name;
+        } else {
+            this.name = "Unnamed";
+        }
 
         // Start with the drive distance at 0 m and the target angle equal to where
         // the module is pointing now, so the module does not move at enable.
@@ -70,7 +70,7 @@ public class Module {
     public void updateStates() {
         io.updateStates(states);
 
-        String prefix = "Drive/Module/" + name + "/";
+        String prefix = "Drive/SwerveModule/" + name + "/";
         Telemetry.log(prefix + "drivePositionMeters", states.drivePositionMeters);
         Telemetry.log(prefix + "driveVelocityMps", states.driveVelocityMetersPerSec);
         Telemetry.log(prefix + "driveDesiredVelocityMps", desiredVelocity.velocity);
@@ -84,7 +84,7 @@ public class Module {
     }
 
     /**
-     * Module angle in the CHASSIS frame, in radians.
+     * SwerveModule angle in the CHASSIS frame, in radians.
      * raw encoder angle (rad) - chassis angular offset (rad).
      */
     private double getChassisAngleRad() {

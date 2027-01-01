@@ -32,7 +32,7 @@ public class FlywheelIOSim extends FlywheelIOReal {
     }
 
     @Override
-    public void updateInputs(FlywheelIOInputs inputs) {
+    public void updateStates(FlywheelIOStates states) {
         // 1. Read the current simulated battery voltage
         double busVoltage = RobotController.getBatteryVoltage();
 
@@ -53,6 +53,6 @@ public class FlywheelIOSim extends FlywheelIOReal {
         RoboRioSim.setVInVoltage(
                 BatterySim.calculateDefaultBatteryLoadedVoltage(flywheelSim.getCurrentDraw()));
         // 6. Populate states using the exact same getters as the real robot
-        super.updateInputs(inputs);
+        super.updateStates(states);
     }
 }

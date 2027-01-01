@@ -4,8 +4,9 @@
 
 package first.robot.subsystems.drive;
 
+import java.util.Objects;
+
 import org.wpilib.command2.SubsystemBase;
-import org.wpilib.framework.RobotBase;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
@@ -22,112 +23,117 @@ import org.wpilib.telemetry.Telemetry;
 
 import first.robot.Constants.DriveConstants;
 
+/**
+ * Swerve drive subsystem.
+ *
+ * <p>
+ * Drive does not know whether it is running on the real robot or in
+ * simulation. BuildSubsystem.buildDrive() creates the four
+ * {@link SwerveModule}s
+ * (each wrapping a SwerveModuleIOSpark or SwerveModuleIOSim) and the
+ * {@link GyroIO}, and
+ * passes them in. This is the same pattern as DriveSubsystem in the team's
+ * main 2027 repo.
+ *
+ * <pre>
+ *   Drive -> SwerveModule (x4) -> SwerveModuleIO
+ *                                   (SwerveModuleIOSpark | SwerveModuleIOSim)
+ *         -> GyroIO      (GyroIOOnboardIMU | empty GyroIO in sim)
+ * </pre>
+ *
+ * Module order everywhere (arrays, kinematics): front left, front right,
+ * rear left, rear right. This must match DriveConstants.kDriveKinematics.
+ */
 public class Drive extends SubsystemBase {
-  // Create MAXSwerveModules
-  private final ModuleIOSim m_frontLeft = new ModuleIOSim(
-      ModuleConfig.alpha(DriveConstants.kFrontLeftDrivingCanId,
-          DriveConstants.kFrontLeftTurningCanId,
-          DriveConstants.kFrontLeftChassisAngularOffset));
+  private final SwerveModule m_frontLeft;
+  private final SwerveModule m_frontRight;
+  private final SwerveModule m_rearLeft;
+  private final SwerveModule m_rearRight;
 
-  private final ModuleIOSim m_frontRight = new ModuleIOSim(
-      ModuleConfig.alpha(DriveConstants.kFrontRightDrivingCanId,
-          DriveConstants.kFrontRightTurningCanId,
-          DriveConstants.kFrontRightChassisAngularOffset));
-
-  private final ModuleIOSim m_rearLeft = new ModuleIOSim(
-      ModuleConfig.alpha(DriveConstants.kRearLeftDrivingCanId,
-          DriveConstants.kRearLeftTurningCanId,
-          DriveConstants.kRearLeftChassisAngularOffset));
-
-  private final ModuleIOSim m_rearRight = new ModuleIOSim(
-      ModuleConfig.alpha(DriveConstants.kRearRightDrivingCanId,
-          DriveConstants.kRearRightTurningCanId,
-          DriveConstants.kRearRightChassisAngularOffset));
-
-  // private final ModuleIOSpark m_frontLeft = new ModuleIOSpark(
-  // ModuleConfig.alpha(DriveConstants.kFrontLeftDrivingCanId,
-  // DriveConstants.kFrontLeftTurningCanId,
-  // DriveConstants.kFrontLeftChassisAngularOffset));
-
-  // private final ModuleIOSpark m_frontRight = new ModuleIOSpark(
-  // ModuleConfig.alpha(DriveConstants.kFrontRightDrivingCanId,
-  // DriveConstants.kFrontRightTurningCanId,
-  // DriveConstants.kFrontRightChassisAngularOffset));
-
-  // private final ModuleIOSpark m_rearLeft = new ModuleIOSpark(
-  // ModuleConfig.alpha(DriveConstants.kRearLeftDrivingCanId,
-  // DriveConstants.kRearLeftTurningCanId,
-  // DriveConstants.kRearLeftChassisAngularOffset));
-
-  // private final ModuleIOSpark m_rearRight = new ModuleIOSpark(
-  // ModuleConfig.alpha(DriveConstants.kRearRightDrivingCanId,
-  // DriveConstants.kRearRightTurningCanId,
-  // DriveConstants.kRearRightChassisAngularOffset));
-
-  // The gyro. In sim there is no gyro, so we use an empty GyroIO. It reports
-  // connected = false, and periodic() estimates the heading from the modules.
-  private final GyroIO m_gyroIO = RobotBase.isSimulation() ? new GyroIO() {} : new GyroIOOnboardIMU();
-  private final GyroIO.GyroIOInputs m_gyroInputs = new GyroIO.GyroIOInputs();
+  // The gyro. In sim BuildSubsystem passes an empty GyroIO, which reports
+  // connected = false, so periodic() estimates the heading from the modules.
+  private final GyroIO m_gyroIO;
+  private final GyroIO.GyroIOStates m_gyroStates = new GyroIO.GyroIOStates();
 
   // Heading used by odometry and field-relative driving. Comes from the gyro
   // when it is connected, otherwise estimated from module movement.
   private Rotation2d m_rawGyroRotation = Rotation2d.ZERO;
   private double m_yawRateRadPerSec = 0.0;
-  private SwerveModulePosition[] m_lastModulePositions = getModulePositions();
-  private double m_lastTimestamp = Timer.getTimestamp();
+  private SwerveModulePosition[] m_lastModulePositions;
+  private double m_lastTimestamp;
 
   // Odometry class for tracking robot pose
-  private final SwerveDriveOdometry m_odometry = new SwerveDriveOdometry(
-      DriveConstants.kDriveKinematics,
-      m_rawGyroRotation,
-      getModulePositions());
+  private final SwerveDriveOdometry m_odometry;
 
   private final Field2d field2d = new Field2d();
 
-  /** Creates a new DriveSubsystem. */
-  public Drive() {
+  /**
+   * Creates the drive subsystem. Use BuildSubsystem.buildDrive() instead of
+   * calling this directly.
+   */
+  public Drive(SwerveModule frontLeft, SwerveModule frontRight, SwerveModule rearLeft, SwerveModule rearRight,
+      GyroIO gyroIO) {
+    m_frontLeft = Objects.requireNonNull(frontLeft, "frontLeft module is null");
+    m_frontRight = Objects.requireNonNull(frontRight, "frontRight module is null");
+    m_rearLeft = Objects.requireNonNull(rearLeft, "rearLeft module is null");
+    m_rearRight = Objects.requireNonNull(rearRight, "rearRight module is null");
+    m_gyroIO = Objects.requireNonNull(gyroIO, "gyroIO is null");
+
     m_gyroIO.resetYaw();
+
+    m_lastModulePositions = getModulePositions();
+    m_lastTimestamp = Timer.getTimestamp();
+    m_odometry = new SwerveDriveOdometry(
+        DriveConstants.kDriveKinematics,
+        m_rawGyroRotation,
+        m_lastModulePositions);
 
     // Usage reporting for MAXSwerve template
     HAL.reportUsage("RobotDrive", "REV_MaxSwerve");
 
     Telemetry.log("field2d", field2d);
-
   }
 
   @Override
   public void periodic() {
+    // 1. Update the modules FIRST. This reads the sensors (and steps the
+    // physics in sim), so odometry below uses this loop's positions.
+    m_frontLeft.updateStates();
+    m_frontRight.updateStates();
+    m_rearLeft.updateStates();
+    m_rearRight.updateStates();
 
-    m_frontLeft.periodic();
-    m_frontRight.periodic();
-    m_rearLeft.periodic();
-    m_rearRight.periodic();
-
-    // Update gyro angle
-    m_gyroIO.updateInputs(m_gyroInputs);
+    // 2. Update gyro angle
+    m_gyroIO.updateStates(m_gyroStates);
     SwerveModulePosition[] modulePositions = getModulePositions();
-    double now = Timer.getTimestamp();
-    double dt = now - m_lastTimestamp;
+    double now = Timer.getTimestamp(); // seconds
+    double dt = now - m_lastTimestamp; // seconds
 
-    if (m_gyroInputs.connected) {
+    if (m_gyroStates.connected) {
       // Use the real gyro angle
-      m_rawGyroRotation = m_gyroInputs.yawPosition;
-      m_yawRateRadPerSec = m_gyroInputs.yawVelocityRadPerSec;
+      m_rawGyroRotation = m_gyroStates.yawPosition;
+      m_yawRateRadPerSec = m_gyroStates.yawVelocityRadPerSec;
     } else {
       // No gyro (sim, or gyro failed): use the angle change from the kinematics
-      // and the module position changes since the last loop
+      // and the module position changes since the last loop.
+      // toTwist2d expects module distances in meters; twist.dtheta is radians.
       Twist2d twist = DriveConstants.kDriveKinematics.toTwist2d(m_lastModulePositions, modulePositions);
       m_rawGyroRotation = m_rawGyroRotation.plus(new Rotation2d(twist.dtheta));
-      m_yawRateRadPerSec = (dt > 1e-6) ? twist.dtheta / dt : 0.0;
+      // rad / seconds = rad/s. Skip the divide if dt is ~0 (avoids divide-by-zero).
+      if (dt > 1e-6) {
+        m_yawRateRadPerSec = twist.dtheta / dt;
+      } else {
+        m_yawRateRadPerSec = 0.0;
+      }
     }
     m_lastModulePositions = modulePositions;
     m_lastTimestamp = now;
 
-    // Update the odometry in the periodic block
+    // 3. Update the odometry (expects a heading and module distances in meters)
     m_odometry.update(m_rawGyroRotation, modulePositions);
     field2d.setRobotPose(getPose());
 
-    Telemetry.log("Drive/GyroConnected", m_gyroInputs.connected);
+    Telemetry.log("Drive/GyroConnected", m_gyroStates.connected);
   }
 
   /** Returns the current positions of the four modules (FL, FR, RL, RR). */
@@ -221,6 +227,9 @@ public class Drive extends SubsystemBase {
     m_rearLeft.resetEncoders();
     m_frontRight.resetEncoders();
     m_rearRight.resetEncoders();
+    m_lastModulePositions = getModulePositions();
+    m_odometry.resetPosition(m_rawGyroRotation, m_lastModulePositions, getPose());
+
   }
 
   /** Zeroes the heading of the robot. */

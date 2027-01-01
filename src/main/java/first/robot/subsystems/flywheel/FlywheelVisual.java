@@ -55,7 +55,11 @@ public class FlywheelVisual {
     // Highlight Actual bar green when up to speed
     boolean atSpeed = targetRpm > 0.0
         && Math.abs(actualRpm - targetRpm) <= AT_SETPOINT_TOLERANCE_RPM;
-    actualBar.setColor(atSpeed ? COLOR_AT_SPEED : COLOR_RAMPING);
+    if (atSpeed) {
+      actualBar.setColor(COLOR_AT_SPEED);
+    } else {
+      actualBar.setColor(COLOR_RAMPING);
+    }
 
     Telemetry.log(logKey, mech);
   }

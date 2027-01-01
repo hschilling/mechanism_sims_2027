@@ -4,11 +4,6 @@
 
 package first.robot.subsystems.drive;
 
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.kinematics.SwerveModulePosition;
-import org.wpilib.math.kinematics.SwerveModuleVelocity;
-import org.wpilib.telemetry.Telemetry;
-
 import com.revrobotics.AbsoluteEncoder;
 import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
@@ -21,7 +16,30 @@ import com.revrobotics.spark.SparkMax;
 
 import first.robot.Constants.ModuleConstants;
 
-public class ModuleIOSpark implements ModuleIO{
+/**
+ * Real-robot implementation of {@link SwerveModuleIO} for a REV MAXSwerve module:
+ * SPARK Flex + NEO Vortex for drive, SPARK MAX + NEO 550 for turn, and a
+ * Through Bore absolute encoder on the turn SPARK. The sim version is
+ * {@link SwerveModuleIOSim}.
+ *
+ * <h2>Units</h2>
+ * {@link SwerveModuleConfig} does not set SPARK conversion factors, so the SPARKs
+ * report and expect NATIVE units:
+ * <ul>
+ * <li>drive encoder position: MOTOR rotations</li>
+ * <li>drive encoder velocity: MOTOR RPM</li>
+ * <li>absolute (turn) encoder position: MODULE rotations (0 to 1)</li>
+ * </ul>
+ * This class converts those to the {@link SwerveModuleIO} units (meters, m/s,
+ * radians) with the ModuleConstants factors. This is the ONLY class where
+ * those factors belong.
+ * <ul>
+ * <li>kDrivingEncoderPositionFactor: meters per motor rotation</li>
+ * <li>kDrivingEncoderVelocityFactor: (m/s) per motor RPM</li>
+ * <li>kTurningEncoderPositionFactor: radians per rotation (2*pi)</li>
+ * </ul>
+ */
+public class SwerveModuleIOSpark implements SwerveModuleIO {
   private final SparkFlex m_drivingSpark;
   private final SparkMax m_turningSpark;
 
@@ -31,20 +49,9 @@ public class ModuleIOSpark implements ModuleIO{
   private final SparkClosedLoopController m_drivingClosedLoopController;
   private final SparkClosedLoopController m_turningClosedLoopController;
 
-  private int turningCANId; 
-  private double m_chassisAngularOffset = 0;
-  private SwerveModuleVelocity m_desiredVelocity = new SwerveModuleVelocity(0.0, new Rotation2d());
+  private final double m_chassisAngularOffset; // radians
 
-  /**
-   * Constructs a MAXSwerveModule and configures the driving and turning motor,
-   * encoder, and PID controller. This configuration is specific to the REV
-   * MAXSwerve Module built with NEOs, SPARKS MAX, and a Through Bore
-   * Encoder.
-   */
-
-
-  
-  public ModuleIOSpark(ModuleConfig config) {
+  public SwerveModuleIOSpark(SwerveModuleConfig config) {
     m_drivingSpark = new SparkFlex(config.canPort(), config.driveCanId(), MotorType.kBrushless);
     m_turningSpark = new SparkMax(config.canPort(), config.turnCanId(), MotorType.kBrushless);
 
@@ -63,81 +70,65 @@ public class ModuleIOSpark implements ModuleIO{
         PersistMode.kPersistParameters);
 
     m_chassisAngularOffset = config.chassisAngularOffset();
-    m_desiredVelocity.angle = Rotation2d.fromRadians(getTurningAngle());
-    m_drivingEncoder.setPosition(0);
-
-    this.turningCANId = config.turnCanId();
   }
 
-  /**
-   * Returns the turning encoder angle in radians, without the chassis offset.
-   */
-  private double getTurningAngle() {
+  @Override
+  public void updateStates(SwerveModuleIOStates states) {
+    states.drivePositionMeters = getDriveEncoderPosition();
+    states.driveVelocityMetersPerSec = getDriveEncoderSpeedMPS();
+    // applied output is a duty cycle (-1 to 1); times bus voltage (volts) = volts
+    states.driveAppliedVolts = m_drivingSpark.getAppliedOutput().get() * m_drivingSpark.getBusVoltage().get();
+    states.driveCurrentAmps = m_drivingSpark.getOutputCurrent().get(); // amps
+
+    states.turnAngleRad = getTurnEncoderPosition();
+    states.turnAppliedVolts = m_turningSpark.getAppliedOutput().get() * m_turningSpark.getBusVoltage().get();
+    states.turnCurrentAmps = m_turningSpark.getOutputCurrent().get(); // amps
+  }
+
+  @Override
+  public double getDriveEncoderPosition() {
+    // motor rotations * (meters per motor rotation) = meters
+    return m_drivingEncoder.getPosition().get() * ModuleConstants.kDrivingEncoderPositionFactor;
+  }
+
+  @Override
+  public double getDriveEncoderSpeedMPS() {
+    // motor RPM * ((m/s) per motor RPM) = m/s
+    return m_drivingEncoder.getVelocity().get() * ModuleConstants.kDrivingEncoderVelocityFactor;
+  }
+
+  @Override
+  public double getTurnEncoderPosition() {
+    // module rotations (0 to 1) * (2*pi radians per rotation) = radians (0 to 2*pi)
     return m_turningEncoder.getPosition().get() * ModuleConstants.kTurningEncoderPositionFactor;
   }
 
-  /**
-   * Returns the current velocity of the module.
-   *
-   * @return The current velocity of the module.
-   */
-  public SwerveModuleVelocity getVelocity() {
-    // Apply chassis angular offset to the encoder position to get the position
-    // relative to the chassis.
-    return new SwerveModuleVelocity(
-        m_drivingEncoder.getVelocity().get() * ModuleConstants.kDrivingEncoderVelocityFactor,
-        Rotation2d.fromRadians(getTurningAngle() - m_chassisAngularOffset));
+  @Override
+  public void setDriveEncoderPosition(double positionMeters) {
+    // meters / (meters per motor rotation) = motor rotations (what the SPARK
+    // expects)
+    m_drivingEncoder.setPosition(positionMeters / ModuleConstants.kDrivingEncoderPositionFactor);
   }
 
-  /**
-   * Returns the current position of the module.
-   *
-   * @return The current position of the module.
-   */
-  public SwerveModulePosition getPosition() {
-    // Apply chassis angular offset to the encoder position to get the position
-    // relative to the chassis.
-    return new SwerveModulePosition(
-        m_drivingEncoder.getPosition().get() * ModuleConstants.kDrivingEncoderPositionFactor,
-        Rotation2d.fromRadians(getTurningAngle() - m_chassisAngularOffset));
-  }
-
-  /**
-   * Sets the desired velocity for the module.
-   *
-   * @param desiredVelocity Desired velocity with velocity and angle.
-   */
-  public void setDesiredVelocity(SwerveModuleVelocity desiredVelocity) {
-    // Apply chassis angular offset to the desired velocity.
-    SwerveModuleVelocity correctedDesiredVelocity = new SwerveModuleVelocity(
-        desiredVelocity.velocity,
-        desiredVelocity.angle.plus(Rotation2d.fromRadians(m_chassisAngularOffset)));
-
-    Rotation2d encoderRotation = Rotation2d.fromRadians(getTurningAngle());
-
-    // Optimize the desired velocity to avoid spinning further than 90 degrees, then scale velocity
-    // by cosine of angle error. This scales down movement perpendicular to the desired direction of
-    // travel that can occur when modules change directions. This results in smoother driving.
-    SwerveModuleVelocity velocity =
-        correctedDesiredVelocity.optimize(encoderRotation).cosineScale(encoderRotation);
-
-    // Command driving and turning SPARKS towards their respective setpoints. The SPARK closed
-    // loop runs in native units (RPM and rotations).
+  @Override
+  public void setDesiredDriveSpeedMPS(double speedMetersPerSec) {
+    // kVelocity setpoint is in the SPARK's native velocity unit: MOTOR RPM.
+    // m/s / ((m/s) per motor RPM) = motor RPM
     m_drivingClosedLoopController.setSetpoint(
-        velocity.velocity / ModuleConstants.kDrivingEncoderVelocityFactor, ControlType.kVelocity);
+        speedMetersPerSec / ModuleConstants.kDrivingEncoderVelocityFactor, ControlType.kVelocity);
+  }
+
+  @Override
+  public void setDesiredTurnAngle(double angleRad) {
+    // kPosition setpoint is in the absolute encoder's native unit: ROTATIONS.
+    // radians / (2*pi radians per rotation) = rotations. Negative values are OK
+    // because position wrapping (0 to 1) is enabled in SwerveModuleConfig.
     m_turningClosedLoopController.setSetpoint(
-        velocity.angle.getRadians() / ModuleConstants.kTurningEncoderPositionFactor,
-        ControlType.kPosition);
-
-    m_desiredVelocity = desiredVelocity;
+        angleRad / ModuleConstants.kTurningEncoderPositionFactor, ControlType.kPosition);
   }
 
-  /** Zeroes all the SwerveModule encoders. */
-  public void resetEncoders() {
-    m_drivingEncoder.setPosition(0);
-  }
-
-  public void periodic() {
-    Telemetry.log("Swerve/AppliedOutput/" + Integer.toString(turningCANId), m_turningSpark.getAppliedOutput().get());
+  @Override
+  public double getChassisAngularOffset() {
+    return m_chassisAngularOffset; // radians
   }
 }

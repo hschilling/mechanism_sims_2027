@@ -10,7 +10,7 @@ package first.robot.subsystems.drive;
 import org.wpilib.math.geometry.Rotation2d;
 
 public interface GyroIO {
-  public static class GyroIOInputs {
+  public static class GyroIOStates {
     public boolean connected = false;
     public Rotation2d yawPosition = Rotation2d.ZERO;
     public double yawVelocityRadPerSec = 0.0;
@@ -18,7 +18,7 @@ public interface GyroIO {
     public Rotation2d[] odometryYawPositions = new Rotation2d[] {};
   }
 
-  public default void updateInputs(GyroIOInputs inputs) {}
+  public default void updateStates(GyroIOStates states) {}
 
   /** Sets the current yaw to zero. */
   public default void resetYaw() {}

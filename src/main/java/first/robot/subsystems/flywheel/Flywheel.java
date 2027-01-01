@@ -7,7 +7,7 @@ import org.wpilib.telemetry.Telemetry;
 
 public class Flywheel extends SubsystemBase {
     private final FlywheelIO io;
-    private final FlywheelIO.FlywheelIOInputs inputs = new FlywheelIO.FlywheelIOInputs();
+    private final FlywheelIO.FlywheelIOStates states = new FlywheelIO.FlywheelIOStates();
     private double targetRpm = 0.0;
 private final FlywheelVisual visual = new FlywheelVisual("Flywheel/Mechanism");
     public Flywheel(FlywheelIO io) {
@@ -17,15 +17,15 @@ private final FlywheelVisual visual = new FlywheelVisual("Flywheel/Mechanism");
     @Override
     public void periodic() {
         // 1. Read the latest sensor data from hardware (or sim)
-        io.updateInputs(inputs);
+        io.updateStates(states);
 
         // 2. Log to WPILib 2027 Telemetry so we can graph it in Glass
-        Telemetry.log("Flywheel/VelocityRPM", inputs.velocityRpm);
-        Telemetry.log("Flywheel/AppliedVolts", inputs.appliedVolts);
-        Telemetry.log("Flywheel/CurrentAmps", inputs.currentAmps);
+        Telemetry.log("Flywheel/VelocityRPM", states.velocityRpm);
+        Telemetry.log("Flywheel/AppliedVolts", states.appliedVolts);
+        Telemetry.log("Flywheel/CurrentAmps", states.currentAmps);
         Telemetry.log("Flywheel/TargetRPM", targetRpm);
 
-        visual.update(inputs.velocityRpm, targetRpm);
+        visual.update(states.velocityRpm, targetRpm);
     }
 
     /**

@@ -19,6 +19,15 @@ import first.robot.subsystems.elevator.ElevatorConfig;
 import first.robot.subsystems.elevator.ElevatorIO;
 import first.robot.subsystems.elevator.ElevatorIOReal;
 import first.robot.subsystems.elevator.ElevatorIOSim;
+import first.robot.Constants.DriveConstants;
+import first.robot.subsystems.drive.Drive;
+import first.robot.subsystems.drive.GyroIO;
+import first.robot.subsystems.drive.GyroIOOnboardIMU;
+import first.robot.subsystems.drive.SwerveModule;
+import first.robot.subsystems.drive.SwerveModuleConfig;
+import first.robot.subsystems.drive.SwerveModuleIO;
+import first.robot.subsystems.drive.SwerveModuleIOSim;
+import first.robot.subsystems.drive.SwerveModuleIOSpark;
 
 /**
  * Builds the robot's subsystems. It figures out which robot the code is running
@@ -142,6 +151,57 @@ public class BuildSubsystem {
         }
 
         return new Arm(io, config.armLengthMeters());
+    }
+
+    /**
+     * Builds the swerve drive: four SwerveModules plus a gyro. Each
+     * SwerveModule wraps a SwerveModuleIO, which is SwerveModuleIOSim in
+     * simulation and SwerveModuleIOSpark on a real robot. Same idea as
+     * buildDriveSubsystem() in the main 2027 repo's SubsystemFactory.
+     */
+    public Drive buildDrive() {
+        GyroIO gyroIO;
+
+        if (robotType == RobotType.SIM) {
+            // No gyro in sim. The empty GyroIO reports connected = false, so Drive
+            // estimates the heading from the module movement.
+            gyroIO = new GyroIO() {
+            };
+        } else if (robotType == RobotType.ALPHA
+                || robotType == RobotType.BETA
+                || robotType == RobotType.COMP) {
+            gyroIO = new GyroIOOnboardIMU();
+        } else {
+            throw new RuntimeException("Cannot build drive for robot type " + robotType);
+        }
+
+        // TODO: beta and comp have no module config of their own yet, so every
+        // robot uses SwerveModuleConfig.alpha().
+        return new Drive(
+                buildSwerveModule(SwerveModuleConfig.alpha(DriveConstants.kFrontLeftDrivingCanId,
+                        DriveConstants.kFrontLeftTurningCanId,
+                        DriveConstants.kFrontLeftChassisAngularOffset), "FrontLeft"),
+                buildSwerveModule(SwerveModuleConfig.alpha(DriveConstants.kFrontRightDrivingCanId,
+                        DriveConstants.kFrontRightTurningCanId,
+                        DriveConstants.kFrontRightChassisAngularOffset), "FrontRight"),
+                buildSwerveModule(SwerveModuleConfig.alpha(DriveConstants.kRearLeftDrivingCanId,
+                        DriveConstants.kRearLeftTurningCanId,
+                        DriveConstants.kRearLeftChassisAngularOffset), "RearLeft"),
+                buildSwerveModule(SwerveModuleConfig.alpha(DriveConstants.kRearRightDrivingCanId,
+                        DriveConstants.kRearRightTurningCanId,
+                        DriveConstants.kRearRightChassisAngularOffset), "RearRight"),
+                gyroIO);
+    }
+
+    /** Wraps the right SwerveModuleIO (sim or real) for this robot in a SwerveModule. */
+    private SwerveModule buildSwerveModule(SwerveModuleConfig config, String name) {
+        SwerveModuleIO io;
+        if (robotType == RobotType.SIM) {
+            io = new SwerveModuleIOSim(config);
+        } else {
+            io = new SwerveModuleIOSpark(config);
+        }
+        return new SwerveModule(io, name);
     }
 
 }

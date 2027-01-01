@@ -31,10 +31,10 @@ public class FlywheelIOReal implements FlywheelIO {
     }
 
     @Override
-    public void updateInputs(FlywheelIOInputs inputs) {
-        inputs.velocityRpm = encoder.getVelocity().get();
-        inputs.appliedVolts = motor.getAppliedOutput().get() * motor.getBusVoltage().get();
-        inputs.currentAmps = motor.getOutputCurrent().get();
+    public void updateStates(FlywheelIOStates states) {
+        states.velocityRpm = encoder.getVelocity().get();
+        states.appliedVolts = motor.getAppliedOutput().get() * motor.getBusVoltage().get();
+        states.currentAmps = motor.getOutputCurrent().get();
     }
 
     @Override
