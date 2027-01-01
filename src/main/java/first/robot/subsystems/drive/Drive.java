@@ -55,8 +55,10 @@ public class Drive extends SubsystemBase {
   private final GyroIO m_gyroIO;
   private final GyroIO.GyroIOStates m_gyroStates = new GyroIO.GyroIOStates();
 
-  // Heading used by odometry and field-relative driving. Comes from the gyro
-  // when it is connected, otherwise estimated from module movement.
+  // Raw heading from the gyro when it is connected, otherwise estimated from
+  // module movement. ONLY odometry uses this. Everything else (field-relative
+  // driving, getHeading) uses getRotation(), the pose's heading, so there is one
+  // source of truth for "which way is the robot facing" (same as 6328).
   private Rotation2d m_rawGyroRotation = Rotation2d.ZERO;
   private double m_yawRateRadPerSec = 0.0;
   private SwerveModulePosition[] m_lastModulePositions;
@@ -156,7 +158,18 @@ public class Drive extends SubsystemBase {
   }
 
   /**
-   * Resets the odometry to the specified pose.
+   * Returns the robot's heading on the field (the pose's rotation). Use this,
+   * not the raw gyro, for anything that needs to know which way the robot
+   * faces. It includes any heading set by resetOdometry() or zeroHeading().
+   */
+  public Rotation2d getRotation() {
+    return getPose().getRotation();
+  }
+
+  /**
+   * Resets the odometry to the specified pose. The gyro is not changed;
+   * odometry remembers the difference between the raw gyro and the new
+   * heading.
    *
    * @param pose The pose to which to set the odometry.
    */
@@ -184,7 +197,8 @@ public class Drive extends SubsystemBase {
     double rotDelivered = rot * DriveConstants.kMaxAngularVelocity;
     var chassisVelocities = new ChassisVelocities(xVelocityDelivered, yVelocityDelivered, rotDelivered);
     if (fieldRelative) {
-      chassisVelocities = chassisVelocities.toRobotRelative(m_rawGyroRotation);
+      // Field heading from the pose, not the raw gyro (see getRotation()).
+      chassisVelocities = chassisVelocities.toRobotRelative(getRotation());
     }
     chassisVelocities = chassisVelocities.discretize(period);
 
@@ -232,10 +246,14 @@ public class Drive extends SubsystemBase {
 
   }
 
-  /** Zeroes the heading of the robot. */
+  /**
+   * Makes the direction the robot faces right now the new "forward" (0
+   * degrees). Keeps the robot's x/y position. Works the same whether the gyro
+   * is connected or the heading is being estimated from the wheels, because
+   * it resets the pose instead of the gyro (same as 6328).
+   */
   public void zeroHeading() {
-    m_gyroIO.resetYaw();
-    m_rawGyroRotation = Rotation2d.ZERO; // also zeroes the estimate when the gyro is out
+    resetOdometry(new Pose2d(getPose().getTranslation(), Rotation2d.ZERO));
   }
 
   /**
@@ -244,7 +262,7 @@ public class Drive extends SubsystemBase {
    * @return the robot's heading in degrees, from -180 to 180
    */
   public double getHeading() {
-    return m_rawGyroRotation.getDegrees();
+    return getRotation().getDegrees();
   }
 
   /**
