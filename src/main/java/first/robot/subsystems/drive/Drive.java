@@ -114,8 +114,7 @@ public class Drive extends SubsystemBase {
             // and the module position changes since the last loop.
             // toTwist2d expects module distances in meters; twist.dtheta is radians.
             Twist2d twist =
-                    DriveConstants.DRIVE_KINEMATICS.toTwist2d(
-                            lastModulePositions, modulePositions);
+                    DriveConstants.DRIVE_KINEMATICS.toTwist2d(lastModulePositions, modulePositions);
             rawGyroRotation = rawGyroRotation.plus(new Rotation2d(twist.dtheta));
             // rad / seconds = rad/s. Skip the divide if dt is ~0 (avoids divide-by-zero).
             if (dt > 1e-6) {

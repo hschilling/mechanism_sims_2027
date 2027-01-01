@@ -14,6 +14,8 @@ public class ElevatorIOSim extends ElevatorIOSpark {
         super(config); // Applies Alpha/Beta's exact SparkMaxConfig!
 
         sparkSim = new SparkMaxSim(motor, config.motor());
+        // The reset inside super() ran before sparkSim existed, so repeat it now.
+        resetPosition(config.minHeightMeters());
 
         elevatorSim =
                 new ElevatorSim(
@@ -26,6 +28,21 @@ public class ElevatorIOSim extends ElevatorIOSpark {
                         true, // Simulate gravity!
                         config.minHeightMeters() // Starting height (meters)
                         );
+    }
+
+    /**
+     * Resets the elevator height. REV's SPARK simulator keeps its OWN position and copies it onto
+     * the encoder every time iterate() runs, so resetting only the encoder (what the real code
+     * does) gets undone on the next loop. Reset the simulator's position too.
+     */
+    @Override
+    public void resetPosition(double positionMeters) {
+        super.resetPosition(positionMeters);
+        // sparkSim is null when this is called from the parent constructor, before this class
+        // has finished building.
+        if (sparkSim != null) {
+            sparkSim.setPosition(positionMeters * config.motorRotationsPerMeter());
+        }
     }
 
     @Override

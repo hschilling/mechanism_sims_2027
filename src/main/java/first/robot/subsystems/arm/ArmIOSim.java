@@ -14,6 +14,8 @@ public class ArmIOSim extends ArmIOSpark {
         super(config); // Applies Alpha/Beta's exact SparkMaxConfig!
 
         sparkSim = new SparkMaxSim(motor, config.motor());
+        // The reset inside super() ran before sparkSim existed, so repeat it now.
+        resetPosition(config.minAngleRadians());
 
         armSim =
                 new SingleJointedArmSim(
@@ -26,6 +28,21 @@ public class ArmIOSim extends ArmIOSpark {
                         true, // Simulate gravity!
                         config.minAngleRadians() // Starting angle (0.0 rad = horizontal)
                         );
+    }
+
+    /**
+     * Resets the arm angle. REV's SPARK simulator keeps its OWN position and copies it onto the
+     * encoder every time iterate() runs, so resetting only the encoder (what the real code does)
+     * gets undone on the next loop. Reset the simulator's position too.
+     */
+    @Override
+    public void resetPosition(double positionRadians) {
+        super.resetPosition(positionRadians);
+        // sparkSim is null when this is called from the parent constructor, before this class
+        // has finished building.
+        if (sparkSim != null) {
+            sparkSim.setPosition(positionRadians * config.motorRotationsPerRadian());
+        }
     }
 
     @Override
