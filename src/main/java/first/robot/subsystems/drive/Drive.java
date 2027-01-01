@@ -88,8 +88,6 @@ public class Drive extends SubsystemBase {
 
         // Usage reporting for MAXSwerve template
         HAL.reportUsage("RobotDrive", "REV_MaxSwerve");
-
-        Telemetry.log("Drive/Field", field2d);
     }
 
     @Override
@@ -130,6 +128,9 @@ public class Drive extends SubsystemBase {
         // 3. Update the odometry (expects a heading and module distances in meters)
         odometry.update(rawGyroRotation, modulePositions);
         field2d.setRobotPose(getPose());
+        // Telemetry.log() takes a snapshot each time it is called, so the field
+        // must be logged every loop or the dashboard never sees the new pose.
+        Telemetry.log("Drive/Field", field2d);
 
         Telemetry.log("Drive/GyroConnected", gyroStates.connected);
     }
