@@ -19,7 +19,6 @@ public record ArmConfig(
         double moiKgMetersSq, // Moment of Inertia (J) in kg*m^2
         double minAngleRadians, // Bottom hard stop (0.0 rad = horizontal)
         double maxAngleRadians, // Top hard stop (e.g., 120 deg)
-        double kGVolts, // Gravity feedforward voltage at horizontal (0 deg)
         SparkMaxConfig sparkConfig) {
     /** Arm angle (radians) moved per 1 motor shaft rotation. */
     public double radiansPerMotorRotation() {
@@ -42,6 +41,9 @@ public record ArmConfig(
         spark.smartCurrentLimit(40);
 
         spark.closedLoop.p(0.02);
+        // Gravity feedforward: volts at horizontal, scaled by cos(angle) on the SPARK.
+        // kCosRatio converts motor rotations to arm rotations (0 = horizontal).
+        spark.closedLoop.feedForward.kCos(1.09).kCosRatio(1.0 / gearRatio);
 
         // Stop motor output automatically within 5 degrees of the hard stops
         double motorRotPerRad = gearRatio / (2.0 * Math.PI);
@@ -62,7 +64,6 @@ public record ArmConfig(
                 moi,
                 Units.degreesToRadians(0.0), // 0 deg = horizontal
                 Units.degreesToRadians(120.0), // 120 deg = past vertical
-                1.09, // Gravity feedforward voltage at horizontal (0 deg)
                 spark);
     }
 
@@ -77,6 +78,8 @@ public record ArmConfig(
         spark.inverted(true);
         spark.smartCurrentLimit(40);
         spark.closedLoop.p(0.15);
+        // 2 NEOs at 60:1 need less voltage per motor than 1 NEO at 50:1!
+        spark.closedLoop.feedForward.kCos(0.78).kCosRatio(1.0 / gearRatio);
         spark.softLimit
                 .forwardSoftLimit(Units.degreesToRadians(115.0) * motorRotPerRad)
                 .forwardSoftLimitEnabled(true);
@@ -96,7 +99,6 @@ public record ArmConfig(
                 moi,
                 Units.degreesToRadians(0.0),
                 Units.degreesToRadians(120.0),
-                0.78, // 2 NEOs at 60:1 need less voltage per motor than 1 NEO at 50:1!
                 spark);
     }
 }

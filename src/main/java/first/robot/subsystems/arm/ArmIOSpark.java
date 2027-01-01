@@ -3,9 +3,7 @@ package first.robot.subsystems.arm;
 import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
-import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.SparkClosedLoopController;
-import com.revrobotics.spark.SparkClosedLoopController.ArbFFUnits;
 import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
@@ -70,14 +68,7 @@ public class ArmIOSpark implements ArmIO {
     @Override
     public void setPositionRadians(double targetRadians) {
         double targetRotations = targetRadians * config.motorRotationsPerRadian();
-        double currentRadians = encoder.getPosition().get() * config.radiansPerMotorRotation();
-        double arbFeedforwardVolts = config.kGVolts() * Math.cos(currentRadians);
-
-        controller.setSetpoint(
-                targetRotations,
-                ControlType.kPosition,
-                ClosedLoopSlot.kSlot0,
-                arbFeedforwardVolts,
-                ArbFFUnits.kVoltage);
+        // Gravity feedforward (kCos) is applied by the SPARK itself, see ArmConfig
+        controller.setSetpoint(targetRotations, ControlType.kPosition);
     }
 }
