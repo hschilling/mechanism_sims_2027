@@ -9,6 +9,11 @@ import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.math.util.Units;
 import org.wpilib.telemetry.Telemetry;
 
+/**
+ * Arm subsystem (subsystem layer). Runs a trapezoid profile toward a goal angle and sends each step
+ * to the IO layer. Reads sensors only from {@link ArmIO.ArmIOStates}. Works in radians and rad/s;
+ * telemetry is logged in degrees.
+ */
 public class Arm extends SubsystemBase {
     // atGoal() is true when the arm is within 2 degrees of its goal
     private static final double AT_GOAL_TOLERANCE_RADIANS = Units.degreesToRadians(2.0);

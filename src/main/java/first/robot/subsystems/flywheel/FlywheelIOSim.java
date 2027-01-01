@@ -8,6 +8,11 @@ import org.wpilib.math.util.Units;
 import org.wpilib.simulation.FlywheelSim;
 import org.wpilib.system.RobotController;
 
+/**
+ * Simulated flywheel IO (sim layer). Extends {@link FlywheelIOSpark} so the real SPARK
+ * configuration runs in sim, wrapped in REV's {@code SparkMaxSim} and driven by a {@code
+ * FlywheelSim}. Units: RPM, volts, amps.
+ */
 public class FlywheelIOSim extends FlywheelIOSpark {
     private final SparkMaxSim sparkSim;
     private final FlywheelSim flywheelSim;

@@ -1,5 +1,9 @@
 package first.robot.subsystems.arm;
 
+/**
+ * Arm hardware layer interface (IO layer): {@code updateStates} plus setters. Units: radians,
+ * rad/s, volts, amps.
+ */
 public interface ArmIO {
     class ArmIOStates {
         public double positionRadians = 0.0;

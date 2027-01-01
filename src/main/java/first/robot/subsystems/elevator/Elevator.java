@@ -8,6 +8,11 @@ import org.wpilib.driverstation.RobotState;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.telemetry.Telemetry;
 
+/**
+ * Elevator subsystem (subsystem layer). Runs a trapezoid profile toward a goal height and sends
+ * each step to the IO layer. Reads sensors only from {@link ElevatorIO.ElevatorIOStates}. Units:
+ * meters, m/s.
+ */
 public class Elevator extends SubsystemBase {
     // atGoal() is true when the elevator is within 2 cm of its goal
     private static final double AT_GOAL_TOLERANCE_METERS = 0.02;

@@ -6,6 +6,11 @@ import first.robot.util.SimBattery;
 import org.wpilib.simulation.SingleJointedArmSim;
 import org.wpilib.system.RobotController;
 
+/**
+ * Simulated arm IO (sim layer). Extends {@link ArmIOSpark} so the real SPARK configuration runs in
+ * sim, wrapped in REV's {@code SparkMaxSim} and driven by a {@code SingleJointedArmSim}. Units:
+ * radians, rad/s, volts, amps.
+ */
 public class ArmIOSim extends ArmIOSpark {
     private final SparkMaxSim sparkSim;
     private final SingleJointedArmSim armSim;

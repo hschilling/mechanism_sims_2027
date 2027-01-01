@@ -6,6 +6,10 @@ import first.robot.Constants.CanIDs;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.system.DCMotor;
 
+/**
+ * Per-robot values for the flywheel (config layer): motor, gearing, inertia, and SPARK settings.
+ * Use {@code alpha()} or {@code beta()}. Units: kg*m^2, volts.
+ */
 public record FlywheelConfig(
         CANPort canPort, // SystemCore onboard CAN port (e.g., CANPort.CAN_S0)
         int canId, // Leader motor CAN ID

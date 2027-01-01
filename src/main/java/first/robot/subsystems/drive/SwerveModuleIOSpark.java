@@ -43,33 +43,33 @@ import first.robot.Constants.ModuleConstants;
  */
 public class SwerveModuleIOSpark implements SwerveModuleIO {
     // protected so SwerveModuleIOSparkSim can wrap these in REV's SPARK simulator
-    protected final SparkFlex m_drivingSpark;
-    protected final SparkMax m_turningSpark;
+    protected final SparkFlex drivingSpark;
+    protected final SparkMax turningSpark;
 
-    private final RelativeEncoder m_drivingEncoder;
-    private final AbsoluteEncoder m_turningEncoder;
+    private final RelativeEncoder drivingEncoder;
+    private final AbsoluteEncoder turningEncoder;
 
-    private final SparkClosedLoopController m_drivingClosedLoopController;
-    private final SparkClosedLoopController m_turningClosedLoopController;
+    private final SparkClosedLoopController drivingClosedLoopController;
+    private final SparkClosedLoopController turningClosedLoopController;
 
     public SwerveModuleIOSpark(SwerveModuleConfig config) {
-        m_drivingSpark = new SparkFlex(config.canPort(), config.driveCanId(), MotorType.kBrushless);
-        m_turningSpark = new SparkMax(config.canPort(), config.turnCanId(), MotorType.kBrushless);
+        drivingSpark = new SparkFlex(config.canPort(), config.driveCanId(), MotorType.kBrushless);
+        turningSpark = new SparkMax(config.canPort(), config.turnCanId(), MotorType.kBrushless);
 
-        m_drivingEncoder = m_drivingSpark.getEncoder();
-        m_turningEncoder = m_turningSpark.getAbsoluteEncoder();
+        drivingEncoder = drivingSpark.getEncoder();
+        turningEncoder = turningSpark.getAbsoluteEncoder();
 
-        m_drivingClosedLoopController = m_drivingSpark.getClosedLoopController();
-        m_turningClosedLoopController = m_turningSpark.getClosedLoopController();
+        drivingClosedLoopController = drivingSpark.getClosedLoopController();
+        turningClosedLoopController = turningSpark.getClosedLoopController();
 
         // Apply the respective configurations to the SPARKS. Reset parameters before
         // applying the configuration to bring the SPARK to a known good state. Persist
         // the settings to the SPARK to avoid losing them on a power cycle.
-        m_drivingSpark.configure(
+        drivingSpark.configure(
                 config.driveConfig(),
                 ResetMode.kResetSafeParameters,
                 PersistMode.kPersistParameters);
-        m_turningSpark.configure(
+        turningSpark.configure(
                 config.turnConfig(),
                 ResetMode.kResetSafeParameters,
                 PersistMode.kPersistParameters);
@@ -84,38 +84,35 @@ public class SwerveModuleIOSpark implements SwerveModuleIO {
         states.driveVelocityMetersPerSec = getDriveEncoderSpeedMPS();
         // applied output is a duty cycle (-1 to 1); times bus voltage (volts) = volts
         states.driveAppliedVolts =
-                m_drivingSpark.getAppliedOutput().get() * m_drivingSpark.getBusVoltage().get();
-        states.driveCurrentAmps = m_drivingSpark.getOutputCurrent().get(); // amps
+                drivingSpark.getAppliedOutput().get() * drivingSpark.getBusVoltage().get();
+        states.driveCurrentAmps = drivingSpark.getOutputCurrent().get(); // amps
 
         states.turnPositionRadians = getTurnEncoderPosition();
         states.turnAppliedVolts =
-                m_turningSpark.getAppliedOutput().get() * m_turningSpark.getBusVoltage().get();
-        states.turnCurrentAmps = m_turningSpark.getOutputCurrent().get(); // amps
+                turningSpark.getAppliedOutput().get() * turningSpark.getBusVoltage().get();
+        states.turnCurrentAmps = turningSpark.getOutputCurrent().get(); // amps
     }
 
     private double getDriveEncoderPosition() {
         // motor rotations * (meters per motor rotation) = meters
-        return m_drivingEncoder.getPosition().get()
-                * ModuleConstants.DRIVING_ENCODER_POSITION_FACTOR;
+        return drivingEncoder.getPosition().get() * ModuleConstants.DRIVING_ENCODER_POSITION_FACTOR;
     }
 
     private double getDriveEncoderSpeedMPS() {
         // motor RPM * ((m/s) per motor RPM) = m/s
-        return m_drivingEncoder.getVelocity().get()
-                * ModuleConstants.DRIVING_ENCODER_VELOCITY_FACTOR;
+        return drivingEncoder.getVelocity().get() * ModuleConstants.DRIVING_ENCODER_VELOCITY_FACTOR;
     }
 
     private double getTurnEncoderPosition() {
         // module rotations (0 to 1) * (2*pi radians per rotation) = radians (0 to 2*pi)
-        return m_turningEncoder.getPosition().get()
-                * ModuleConstants.TURNING_ENCODER_POSITION_FACTOR;
+        return turningEncoder.getPosition().get() * ModuleConstants.TURNING_ENCODER_POSITION_FACTOR;
     }
 
     @Override
     public void resetDrivePosition(double positionMeters) {
         // meters / (meters per motor rotation) = motor rotations (what the SPARK
         // expects)
-        m_drivingEncoder.setPosition(
+        drivingEncoder.setPosition(
                 positionMeters / ModuleConstants.DRIVING_ENCODER_POSITION_FACTOR);
     }
 
@@ -123,7 +120,7 @@ public class SwerveModuleIOSpark implements SwerveModuleIO {
     public void setDriveVelocityMetersPerSec(double speedMetersPerSec) {
         // kVelocity setpoint is in the SPARK's native velocity unit: MOTOR RPM.
         // m/s / ((m/s) per motor RPM) = motor RPM
-        m_drivingClosedLoopController.setSetpoint(
+        drivingClosedLoopController.setSetpoint(
                 speedMetersPerSec / ModuleConstants.DRIVING_ENCODER_VELOCITY_FACTOR,
                 ControlType.kVelocity);
     }
@@ -133,7 +130,7 @@ public class SwerveModuleIOSpark implements SwerveModuleIO {
         // kPosition setpoint is in the absolute encoder's native unit: ROTATIONS.
         // radians / (2*pi radians per rotation) = rotations. Negative values are OK
         // because position wrapping (0 to 1) is enabled in SwerveModuleConfig.
-        m_turningClosedLoopController.setSetpoint(
+        turningClosedLoopController.setSetpoint(
                 angleRad / ModuleConstants.TURNING_ENCODER_POSITION_FACTOR, ControlType.kPosition);
     }
 }

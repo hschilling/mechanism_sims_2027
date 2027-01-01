@@ -6,6 +6,10 @@ import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.util.Units;
 
+/**
+ * Per-robot values for the elevator (config layer): motor, gearing, geometry, SPARK settings, and
+ * profile limits. Use {@code alpha()} or {@code beta()}. Units: meters, kg, volts.
+ */
 public record ElevatorConfig(
         CANPort canPort,
         int canId, // Leader motor CAN ID

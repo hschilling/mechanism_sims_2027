@@ -64,7 +64,7 @@ public class SwerveModuleIOSparkSim extends SwerveModuleIOSpark {
 
         // Drive SPARK sim. Its iterate() gets motor RPM, so the plain motor model
         // is right for its current calculation.
-        driveSparkSim = new SparkFlexSim(m_drivingSpark, driveMotor);
+        driveSparkSim = new SparkFlexSim(drivingSpark, driveMotor);
 
         // Turn SPARK sim. Its iterate() gets MODULE RPM (see class comment). The
         // SPARK sim also uses that speed to estimate motor current, so give it the
@@ -73,7 +73,7 @@ public class SwerveModuleIOSparkSim extends SwerveModuleIOSpark {
         // motor is nearly stalled and the 20 A current limit would cut in.
         turnSparkSim =
                 new SparkMaxSim(
-                        m_turningSpark,
+                        turningSpark,
                         turnMotor.withReduction(SwerveSimConstants.TURNING_MOTOR_REDUCTION));
 
         // Physics. Arguments: motor, moment of inertia (kg*m^2), gear reduction

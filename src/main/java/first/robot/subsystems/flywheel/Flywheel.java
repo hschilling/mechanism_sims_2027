@@ -4,6 +4,11 @@ import org.wpilib.command2.Command;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.telemetry.Telemetry;
 
+/**
+ * Flywheel subsystem (subsystem layer). Holds a target speed while a command runs and stops when it
+ * ends. Reads sensors only from {@link FlywheelIO.FlywheelIOStates}. Units: RPM, the one documented
+ * exception to SI.
+ */
 public class Flywheel extends SubsystemBase {
     private final FlywheelIO io;
     private final FlywheelIO.FlywheelIOStates states = new FlywheelIO.FlywheelIOStates();

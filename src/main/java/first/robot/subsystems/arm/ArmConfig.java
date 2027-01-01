@@ -7,6 +7,10 @@ import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.util.Units;
 import org.wpilib.simulation.SingleJointedArmSim;
 
+/**
+ * Per-robot values for the arm (config layer): motor, gearing, geometry, SPARK settings, and
+ * profile limits. Use {@code alpha()} or {@code beta()}. Units: radians, meters, kg*m^2, volts.
+ */
 public record ArmConfig(
         CANPort canPort,
         int canId, // Leader motor CAN ID

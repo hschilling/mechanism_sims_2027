@@ -8,6 +8,7 @@ import org.wpilib.telemetry.Telemetry;
 import org.wpilib.util.Color;
 import org.wpilib.util.Color8Bit;
 
+/** Mechanism2d drawing of the flywheel (visual, telemetry only). Takes the speed in RPM. */
 public class FlywheelVisual {
     private static final double MAX_DISPLAY_RPM = 6000.0;
     private static final double MAX_BAR_HEIGHT = 2.4;

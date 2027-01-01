@@ -6,6 +6,11 @@ import first.robot.util.SimBattery;
 import org.wpilib.simulation.ElevatorSim;
 import org.wpilib.system.RobotController;
 
+/**
+ * Simulated elevator IO (sim layer). Extends {@link ElevatorIOSpark} so the real SPARK
+ * configuration runs in sim, wrapped in REV's {@code SparkMaxSim} and driven by an {@code
+ * ElevatorSim}. Units: meters, m/s, volts, amps.
+ */
 public class ElevatorIOSim extends ElevatorIOSpark {
     private final SparkMaxSim sparkSim;
     private final ElevatorSim elevatorSim;

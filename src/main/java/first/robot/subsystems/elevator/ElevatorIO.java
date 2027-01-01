@@ -1,5 +1,9 @@
 package first.robot.subsystems.elevator;
 
+/**
+ * Elevator hardware layer interface (IO layer): {@code updateStates} plus setters. Units: meters,
+ * m/s, volts, amps.
+ */
 public interface ElevatorIO {
     class ElevatorIOStates {
         public double positionMeters = 0.0;

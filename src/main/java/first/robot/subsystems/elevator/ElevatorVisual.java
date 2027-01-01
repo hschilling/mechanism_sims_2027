@@ -7,6 +7,7 @@ import org.wpilib.telemetry.Telemetry;
 import org.wpilib.util.Color;
 import org.wpilib.util.Color8Bit;
 
+/** Mechanism2d drawing of the elevator (visual, telemetry only). Takes the height in meters. */
 public class ElevatorVisual {
     private static final double AT_TARGET_TOLERANCE_METERS = 0.02; // 2 cm
 

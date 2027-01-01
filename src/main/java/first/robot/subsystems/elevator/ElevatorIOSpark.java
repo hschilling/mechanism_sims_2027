@@ -9,6 +9,10 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import first.robot.util.SparkFollowers;
 
+/**
+ * Real elevator IO (IO layer) on a REV SPARK MAX, with an optional follower. Position control and
+ * gravity feedforward run on the SPARK. Units: meters, m/s, volts, amps.
+ */
 public class ElevatorIOSpark implements ElevatorIO {
     protected final ElevatorConfig config;
     protected final SparkMax motor;

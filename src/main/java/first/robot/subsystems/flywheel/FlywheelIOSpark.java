@@ -9,6 +9,10 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import first.robot.util.SparkFollowers;
 
+/**
+ * Real flywheel IO (IO layer) on a REV SPARK MAX, with an optional follower. Velocity control runs
+ * on the SPARK. Units: RPM, volts, amps.
+ */
 public class FlywheelIOSpark implements FlywheelIO {
     protected final FlywheelConfig config;
     protected final SparkMax motor;

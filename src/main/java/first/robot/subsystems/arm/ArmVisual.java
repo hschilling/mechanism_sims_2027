@@ -8,6 +8,7 @@ import org.wpilib.telemetry.Telemetry;
 import org.wpilib.util.Color;
 import org.wpilib.util.Color8Bit;
 
+/** Mechanism2d drawing of the arm (visual, telemetry only). Takes the angle in radians. */
 public class ArmVisual {
     private static final double AT_TARGET_TOLERANCE_DEG = 2.0;
 

@@ -9,6 +9,10 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import first.robot.util.SparkFollowers;
 
+/**
+ * Real arm IO (IO layer) on a REV SPARK MAX, with an optional follower. Position control and
+ * gravity feedforward run on the SPARK. Units: radians, rad/s, volts, amps.
+ */
 public class ArmIOSpark implements ArmIO {
     protected final ArmConfig config;
     protected final SparkMax motor;
