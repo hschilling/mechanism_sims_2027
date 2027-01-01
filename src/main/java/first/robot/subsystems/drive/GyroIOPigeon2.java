@@ -7,8 +7,6 @@
 
 package first.robot.subsystems.drive;
 
-import static first.robot.subsystems.drive.DriveConstants.odometryFrequency;
-
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.util.Units;
@@ -22,18 +20,21 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.Pigeon2Configuration;
 import com.ctre.phoenix6.hardware.Pigeon2;
 
+import first.robot.Constants.DriveConstants;
+
 /** IO implementation for Pigeon 2. */
 public class GyroIOPigeon2 implements GyroIO {
- private final Pigeon2     pigeon = new Pigeon2(DriveConstants.pigeonCanId, new CANBus(CANPort.CAN_S0));
+  // How often the Pigeon sends yaw, in Hz (times per second).
+  private static final double YAW_UPDATE_FREQUENCY_HZ = 100.0;
+
+  private final Pigeon2 pigeon = new Pigeon2(DriveConstants.kPigeonCanId, new CANBus(CANPort.CAN_S0));
   private final StatusSignal<Angle> yaw = pigeon.getYaw();
-  // private final Queue<Double> yawPositionQueue;
-  // private final Queue<Double> yawTimestampQueue;
   private final StatusSignal<AngularVelocity> yawVelocity = pigeon.getAngularVelocityZWorld();
 
   public GyroIOPigeon2() {
     pigeon.getConfigurator().apply(new Pigeon2Configuration());
     pigeon.getConfigurator().setYaw(0.0);
-    yaw.setUpdateFrequency(odometryFrequency);
+    yaw.setUpdateFrequency(YAW_UPDATE_FREQUENCY_HZ);
     yawVelocity.setUpdateFrequency(50.0);
     pigeon.optimizeBusUtilization();
   }

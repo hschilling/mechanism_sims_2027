@@ -7,6 +7,7 @@ package first.robot;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.util.Units;
 
 /**
@@ -22,6 +23,12 @@ import org.wpilib.math.util.Units;
  * constants are needed, to reduce verbosity.
  */
 public final class Constants {
+  // Robot main loop period in seconds: 0.02 s = 20 ms = 50 loops per second
+  // (the TimedRobot default). Robot passes this to TimedRobot, so it is the
+  // same value Robot.getPeriod() returns. Use this anywhere code needs the loop
+  // time (sim update steps, motion profiles) instead of writing 0.02.
+  public static final double kLoopPeriodSeconds = 0.02;
+
   public static class OperatorConstants {
     public static final int DRIVER_CONTROLLER_PORT = 0;
     public static final double kDriveDeadband = 0.05;
@@ -73,6 +80,9 @@ public final class Constants {
     public static final int kFrontRightTurningCanId = 32;
     public static final int kRearRightTurningCanId = 12;
 
+    // Pigeon 2 gyro CAN ID (only used if GyroIOPigeon2 is used)
+    public static final int kPigeonCanId = 3;
+
     public static final boolean kGyroReversed = false;
   }
 
@@ -83,7 +93,7 @@ public final class Constants {
     public static final int kDrivingMotorPinionTeeth = 14;
 
     // Calculations required for driving motor conversion factors and feed forward
-    public static final double kDrivingMotorFreeSpeedRps = NeoMotorConstants.kFreeSpeedRpm / 60;
+    public static final double kDrivingMotorFreeSpeedRps = VortexMotorConstants.kFreeSpeedRpm / 60;
     public static final double kWheelDiameterMeters = 0.0762;
     public static final double kWheelCircumferenceMeters = kWheelDiameterMeters * Math.PI;
     // 45 teeth on the wheel's bevel gear, 22 teeth on the first-stage spur gear, 15
@@ -104,6 +114,44 @@ public final class Constants {
     public static final class NeoMotorConstants {
       public static final double kFreeSpeedRpm = 5676;
     }
+    public static final class VortexMotorConstants {
+      public static final double kFreeSpeedRpm = 6784;
+    }
+  }
+
+  /**
+   * Values used ONLY by the drive simulation (SwerveModuleIOSim). The real
+   * robot never reads these. The drive gear ratio and wheel size are NOT here:
+   * the sim reads them from ModuleConstants, the same place the real robot
+   * does, so changing the pinion changes both.
+   */
+  public static final class SwerveSimConstants {
+    // Moment of inertia in kg*m^2, at the OUTPUT side of each gearbox.
+    // Drive: stands in for 1/4 of the robot's mass on each wheel, roughly
+    // (robot mass / 4) * wheelRadius^2. TODO: estimate from the real robot.
+    public static final double kDriveMomentOfInertia = 0.025;
+    public static final double kTurnMomentOfInertia = 0.004;
+
+    // MAXSwerve steering gearbox: motor turns per module turn (about 46.4:1).
+    // Only the sim needs this. The real robot's absolute encoder is on the
+    // module output, so it reads the module angle directly.
+    public static final double kTurningMotorReduction = 9424.0 / 203.0;
+
+    // Drive velocity PID. kP units: volts per (wheel rad/s) of error.
+    public static final double kDriveSimP = 0.05;
+    public static final double kDriveSimD = 0.0;
+
+    // Drive feedforward. kS units: volts. kV units: volts per (wheel rad/s).
+    // kV is computed, so it stays right if the pinion changes:
+    // DCMotor.Kv is MOTOR rad/s per volt. Dividing by the reduction gives
+    // WHEEL rad/s per volt. Flipping it gives volts per wheel rad/s.
+    // (For the 14T pinion this is about 0.078.)
+    public static final double kDriveSimKs = 0.0;
+    public static final double kDriveSimKv = ModuleConstants.kDrivingMotorReduction / DCMotor.getNeoVortex(1).Kv;
+
+    // Turn position PID. kP units: volts per radian of error.
+    public static final double kTurnSimP = 8.0;
+    public static final double kTurnSimD = 0.0;
   }
 
 }

@@ -6,6 +6,7 @@ import org.wpilib.smartdashboard.MechanismRoot2d;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.util.Color;
 import org.wpilib.util.Color8Bit;
+import first.robot.Constants;
 
 public class FlywheelVisual {
   private static final double MAX_DISPLAY_RPM = 6000.0;
@@ -45,7 +46,7 @@ public class FlywheelVisual {
   public void update(double actualRpm, double targetRpm) {
     // Update spinning spoke angle (RPM -> deg/sec -> deg per 20 ms loop)
     double degPerSec = actualRpm * 6.0;
-    wheelAngleDeg = (wheelAngleDeg + degPerSec * 0.02) % 360.0;
+    wheelAngleDeg = (wheelAngleDeg + degPerSec * Constants.kLoopPeriodSeconds) % 360.0;
     wheelSpoke.setAngle(wheelAngleDeg);
 
     // Update bar heights

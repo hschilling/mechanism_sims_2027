@@ -7,17 +7,6 @@
 
 package first.robot.subsystems.drive;
 
-import static first.robot.subsystems.drive.DriveConstants.driveMomentOfInertia;
-import static first.robot.subsystems.drive.DriveConstants.driveMotorReduction;
-import static first.robot.subsystems.drive.DriveConstants.driveSimD;
-import static first.robot.subsystems.drive.DriveConstants.driveSimKs;
-import static first.robot.subsystems.drive.DriveConstants.driveSimKv;
-import static first.robot.subsystems.drive.DriveConstants.driveSimP;
-import static first.robot.subsystems.drive.DriveConstants.turnMomentOfInertia;
-import static first.robot.subsystems.drive.DriveConstants.turnMotorReduction;
-import static first.robot.subsystems.drive.DriveConstants.turnSimD;
-import static first.robot.subsystems.drive.DriveConstants.turnSimP;
-
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.system.DCMotor;
@@ -25,7 +14,9 @@ import org.wpilib.math.system.Models;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.simulation.DCMotorSim;
 
+import first.robot.Constants;
 import first.robot.Constants.ModuleConstants;
+import first.robot.Constants.SwerveSimConstants;
 
 /**
  * Simulation implementation of {@link SwerveModuleIO}, built on WPILib
@@ -58,10 +49,6 @@ public class SwerveModuleIOSim implements SwerveModuleIO {
     // m/s = wheelRadPerSec * WHEEL_RADIUS_METERS
     private static final double WHEEL_RADIUS_METERS = ModuleConstants.kWheelDiameterMeters / 2.0;
 
-    // Sim timestep in seconds. Matches the TimedRobot default loop period
-    // (20 ms). If the robot loop period changes, change this too.
-    private static final double LOOP_PERIOD_SECONDS = 0.02;
-
     // Battery voltage limit for the simulated motors, in volts.
     private static final double MAX_VOLTS = 12.0;
 
@@ -70,11 +57,13 @@ public class SwerveModuleIOSim implements SwerveModuleIO {
     private final SwerveModuleConfig config;
 
     // Drive velocity PID. Setpoint and measurement: wheel rad/s. Output: volts.
-    // driveSimP is in volts per (wheel rad/s) of error.
-    private final PIDController driveController = new PIDController(driveSimP, 0, driveSimD);
+    // kDriveSimP is in volts per (wheel rad/s) of error.
+    private final PIDController driveController = new PIDController(
+            SwerveSimConstants.kDriveSimP, 0, SwerveSimConstants.kDriveSimD);
     // Turn position PID. Setpoint and measurement: module radians. Output: volts.
-    // turnSimP is in volts per radian of error.
-    private final PIDController turnController = new PIDController(turnSimP, 0, turnSimD);
+    // kTurnSimP is in volts per radian of error.
+    private final PIDController turnController = new PIDController(
+            SwerveSimConstants.kTurnSimP, 0, SwerveSimConstants.kTurnSimD);
 
     // Drive feedforward in volts: kS (V) * sign + kV (V per wheel rad/s) * wheel
     // rad/s
@@ -87,17 +76,23 @@ public class SwerveModuleIOSim implements SwerveModuleIO {
 
         // Drive: NEO Vortex. Arguments: motor, moment of inertia (kg*m^2), gear
         // reduction (motor turns per wheel turn, > 1 means slower output).
+        // The reduction comes from ModuleConstants, the same value the real
+        // robot uses, so changing the pinion changes the sim too.
         DCMotor driveGearbox = DCMotor.getNeoVortex(1);
         driveSim = new DCMotorSim(
                 Models.singleJointedArmFromPhysicalConstants(
-                        driveGearbox, driveMomentOfInertia, driveMotorReduction),
+                        driveGearbox,
+                        SwerveSimConstants.kDriveMomentOfInertia,
+                        ModuleConstants.kDrivingMotorReduction),
                 driveGearbox);
 
         // Turn: NEO 550. Same arguments: motor, kg*m^2, gear reduction.
         DCMotor turnGearbox = DCMotor.getNeo550(1);
         turnSim = new DCMotorSim(
                 Models.singleJointedArmFromPhysicalConstants(
-                        turnGearbox, turnMomentOfInertia, turnMotorReduction),
+                        turnGearbox,
+                        SwerveSimConstants.kTurnMomentOfInertia,
+                        SwerveSimConstants.kTurningMotorReduction),
                 turnGearbox);
 
         // Enable wrapping for turn PID. The range is in RADIANS (-pi to pi), which
@@ -130,8 +125,8 @@ public class SwerveModuleIOSim implements SwerveModuleIO {
         turnAppliedVolts = Math.clamp(turnAppliedVolts, -MAX_VOLTS, MAX_VOLTS);
         driveSim.setInputVoltage(driveAppliedVolts);
         turnSim.setInputVoltage(turnAppliedVolts);
-        driveSim.update(LOOP_PERIOD_SECONDS);
-        turnSim.update(LOOP_PERIOD_SECONDS);
+        driveSim.update(Constants.kLoopPeriodSeconds); // seconds, one robot loop
+        turnSim.update(Constants.kLoopPeriodSeconds);
 
         // 3. Report the new readings in SwerveModuleIO units.
         states.drivePositionMeters = getDriveEncoderPosition();
@@ -180,9 +175,10 @@ public class SwerveModuleIOSim implements SwerveModuleIO {
         double wheelRadPerSec = speedMetersPerSec / WHEEL_RADIUS_METERS;
         driveController.setSetpoint(wheelRadPerSec);
 
-        // Feedforward in volts. driveSimKs is volts; driveSimKv is volts per
+        // Feedforward in volts. kDriveSimKs is volts; kDriveSimKv is volts per
         // (wheel rad/s).
-        driveFFVolts = driveSimKs * Math.signum(wheelRadPerSec) + driveSimKv * wheelRadPerSec;
+        driveFFVolts = SwerveSimConstants.kDriveSimKs * Math.signum(wheelRadPerSec)
+                + SwerveSimConstants.kDriveSimKv * wheelRadPerSec;
     }
 
     @Override

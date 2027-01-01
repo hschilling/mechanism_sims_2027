@@ -19,11 +19,11 @@ What's left is mostly smaller correctness issues, leftover constants, and cleanu
 
 | # | Severity | Issue | Location |
 |---|---|---|---|
-| N1 | High | Sim motors keep driving after the robot is disabled | [SwerveModuleIOSim.java:108-123](src/main/java/first/robot/subsystems/drive/SwerveModuleIOSim.java#L108-L123) |
-| N2 | Medium | `resetEncoders()` corrupts odometry and the fallback heading | [Drive.java:222-227](src/main/java/first/robot/subsystems/drive/Drive.java#L222-L227) |
-| N3 | Medium | Field-relative driving and the pose can disagree on heading | [Drive.java:160-162, 184-185, 230-233](src/main/java/first/robot/subsystems/drive/Drive.java#L184-L185) |
-| N4 | Medium | Two `DriveConstants` classes; the sim and real robot get the gear ratio from different places | `drive/DriveConstants.java`, `Constants.java` |
-| N5 | Low | NEO free speed used for the Vortex drive motor, so the SPARK feedforward is about 20% high | [Constants.java:86](src/main/java/first/robot/Constants.java#L86) |
+| N1 | ~~High~~ **Fixed** | Sim motors keep driving after the robot is disabled | [SwerveModuleIOSim.java:108-123](src/main/java/first/robot/subsystems/drive/SwerveModuleIOSim.java#L108-L123) |
+| N2 | ~~Medium~~ **Fixed** | `resetEncoders()` corrupts odometry and the fallback heading | [Drive.java:222-227](src/main/java/first/robot/subsystems/drive/Drive.java#L222-L227) |
+| N3 | ~~Medium~~ **Fixed** | Field-relative driving and the pose can disagree on heading | [Drive.java:160-162, 184-185, 230-233](src/main/java/first/robot/subsystems/drive/Drive.java#L184-L185) |
+| N4 | ~~Medium~~ **Fixed** | Two `DriveConstants` classes; the sim and real robot get the gear ratio from different places | `drive/DriveConstants.java`, `Constants.java` |
+| N5 | ~~Low~~ **Fixed** | NEO free speed used for the Vortex drive motor, so the SPARK feedforward is about 20% high | [Constants.java:86](src/main/java/first/robot/Constants.java#L86) |
 | N6 | Low | Turn moment of inertia too high, so module turning in sim is slow | [DriveConstants.java:29](src/main/java/first/robot/subsystems/drive/DriveConstants.java#L29) |
 | N7 | Low | A misleading comment and a misleading Javadoc | `SwerveModule.java:60-63`, `Drive.java:165-176` |
 | N8 | Low | Dead code and unused constants | see list |

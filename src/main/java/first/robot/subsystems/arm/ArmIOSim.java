@@ -6,6 +6,7 @@ import org.wpilib.simulation.BatterySim;
 import org.wpilib.simulation.RoboRioSim;
 import org.wpilib.simulation.SingleJointedArmSim;
 import org.wpilib.system.RobotController;
+import first.robot.Constants;
 
 public class ArmIOSim extends ArmIOReal {
     private final SparkMaxSim sparkSim;
@@ -38,11 +39,11 @@ public class ArmIOSim extends ArmIOReal {
         armSim.setInputVoltage(appliedVolts);
 
         // 3. Step physics forward by 20 ms
-        armSim.update(0.02);
+        armSim.update(Constants.kLoopPeriodSeconds);
 
         // 4. Convert angular velocity (rad/s) -> native motor shaft RPM for SparkMaxSim
         double motorRpm = armSim.getVelocity() * config.motorRotationsPerRadian() * 60.0;
-        sparkSim.iterate(motorRpm, busVoltage, 0.02);
+        sparkSim.iterate(motorRpm, busVoltage, Constants.kLoopPeriodSeconds);
 
         // 5. Simulate battery voltage sag
         //    (In WPILib 2027 Beta+, RoboRioSim -> SystemcoreSim, getCurrentDraw() -> getSupplyCurrent())

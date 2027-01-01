@@ -6,6 +6,7 @@ import org.wpilib.simulation.BatterySim;
 import org.wpilib.simulation.ElevatorSim;
 import org.wpilib.simulation.RoboRioSim;
 import org.wpilib.system.RobotController;
+import first.robot.Constants;
 
 public class ElevatorIOSim extends ElevatorIOReal {
     private final SparkMaxSim sparkSim;
@@ -38,11 +39,11 @@ public class ElevatorIOSim extends ElevatorIOReal {
         elevatorSim.setInputVoltage(appliedVolts);
 
         // 3. Step physics forward by 20 ms
-        elevatorSim.update(0.02);
+        elevatorSim.update(Constants.kLoopPeriodSeconds);
 
         // 4. Convert linear velocity (m/s) -> native motor shaft RPM for SparkMaxSim
         double motorRpm = elevatorSim.getVelocity() * config.motorRotationsPerMeter() * 60.0;
-        sparkSim.iterate(motorRpm, busVoltage, 0.02);
+        sparkSim.iterate(motorRpm, busVoltage, Constants.kLoopPeriodSeconds);
 
         // 5. Simulate battery voltage sag
         //    (In WPILib 2027 Beta+, RoboRioSim -> SystemcoreSim, getCurrentDraw() -> getSupplyCurrent())

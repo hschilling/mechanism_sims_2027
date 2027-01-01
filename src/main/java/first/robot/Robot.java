@@ -28,6 +28,9 @@ public class Robot extends TimedRobot {
    * initialization code.
    */
   public Robot() {
+    // Set the loop period from Constants, so every class that reads
+    // Constants.kLoopPeriodSeconds uses the same value as getPeriod().
+    super(Constants.kLoopPeriodSeconds);
     DataLogManager.start(); // /u/logs on USB, else /home/systemcore/logs
     DriverStation.startDataLog(DataLogManager.getLog(), true); // DS state + joysticks
     // Instantiate our RobotContainer. This will perform all our button bindings,

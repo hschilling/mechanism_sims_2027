@@ -57,8 +57,8 @@ public class SwerveModule {
             this.name = "Unnamed";
         }
 
-        // Start with the drive distance at 0 m and the target angle equal to where
-        // the module is pointing now, so the module does not move at enable.
+        // Start the logged target at the current angle so the dashboard doesn't show a
+        // fake error before the first command.
         io.setDriveEncoderPosition(0.0);
         desiredVelocity.angle = Rotation2d.fromRadians(getChassisAngleRad());
     }

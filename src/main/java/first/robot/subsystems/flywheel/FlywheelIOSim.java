@@ -5,6 +5,7 @@ import com.revrobotics.sim.SparkMaxSim;
 import org.wpilib.simulation.FlywheelSim;
 import org.wpilib.simulation.RoboRioSim;
 import org.wpilib.math.system.Models;
+import first.robot.Constants;
 
 import org.wpilib.math.util.Units;
 import org.wpilib.simulation.BatterySim;
@@ -41,13 +42,13 @@ public class FlywheelIOSim extends FlywheelIOReal {
         flywheelSim.setInputVoltage(appliedVolts);
 
         // 3. Step the physics forward by one 20 ms robot loop
-        flywheelSim.update(0.02);
+        flywheelSim.update(Constants.kLoopPeriodSeconds);
 
         // 4. Convert flywheel rad/s -> motor shaft RPM and tick the simulated SPARK MAX
         double flywheelRpm = Units.radiansPerSecondToRotationsPerMinute(
                 flywheelSim.getAngularVelocity());
         double motorRpm = flywheelRpm * this.gearRatio;
-        sparkSim.iterate(motorRpm, busVoltage, 0.02);
+        sparkSim.iterate(motorRpm, busVoltage, Constants.kLoopPeriodSeconds);
 
         // 5. (Optional) Simulate battery voltage sag from the flywheel's current draw
         RoboRioSim.setVInVoltage(

@@ -5,6 +5,7 @@ import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.math.util.Units;
 import org.wpilib.telemetry.Telemetry;
+import first.robot.Constants;
 
 public class Arm extends SubsystemBase {
     private final ArmIO io;
@@ -33,7 +34,7 @@ public class Arm extends SubsystemBase {
         io.updateStates(states);
 
         if (closedLoopActive) {
-            profileSetpoint = profile.calculate(0.02, profileSetpoint, profileGoal);
+            profileSetpoint = profile.calculate(Constants.kLoopPeriodSeconds, profileSetpoint, profileGoal);
             io.setPositionRadians(profileSetpoint.position);
         }
 

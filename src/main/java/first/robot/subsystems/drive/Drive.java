@@ -173,16 +173,16 @@ public class Drive extends SubsystemBase {
    *
    * @param pose The pose to which to set the odometry.
    */
-  public void resetOdometry(Pose2d pose) {
-    m_odometry.resetPosition(m_rawGyroRotation, getModulePositions(), pose);
-  }
+  // public void resetOdometry(Pose2d pose) {
+  //   m_odometry.resetPosition(m_rawGyroRotation, getModulePositions(), pose);
+  // }
 
   /**
    * Method to drive the robot using joystick info.
    *
-   * @param xVelocity     Velocity of the robot in the x direction (forward).
-   * @param yVelocity     Velocity of the robot in the y direction (sideways).
-   * @param rot           Angular rate of the robot.
+   * @param xVelocity     fraction of max speed (-1 to 1) (forward).
+   * @param yVelocity     fraction of max speed (-1 to 1) (sideways).
+   * @param rot           Angular rate of the robot. fraction of max speed (-1 to 1)
    * @param fieldRelative Whether the provided x and y velocities are relative to
    *                      the
    *                      field.
@@ -226,14 +226,14 @@ public class Drive extends SubsystemBase {
    *
    * @param desiredVelocities The desired SwerveModule velocities.
    */
-  public void setModuleVelocities(SwerveModuleVelocity[] desiredVelocities) {
-    var velocities = SwerveDriveKinematics.desaturateWheelVelocities(
-        desiredVelocities, DriveConstants.kMaxVelocityMetersPerSecond);
-    m_frontLeft.setDesiredVelocity(velocities[0]);
-    m_frontRight.setDesiredVelocity(velocities[1]);
-    m_rearLeft.setDesiredVelocity(velocities[2]);
-    m_rearRight.setDesiredVelocity(velocities[3]);
-  }
+  // public void setModuleVelocities(SwerveModuleVelocity[] desiredVelocities) {
+  //   var velocities = SwerveDriveKinematics.desaturateWheelVelocities(
+  //       desiredVelocities, DriveConstants.kMaxVelocityMetersPerSecond);
+  //   m_frontLeft.setDesiredVelocity(velocities[0]);
+  //   m_frontRight.setDesiredVelocity(velocities[1]);
+  //   m_rearLeft.setDesiredVelocity(velocities[2]);
+  //   m_rearRight.setDesiredVelocity(velocities[3]);
+  // }
 
   /** Resets the drive encoders to currently read a position of 0. */
   public void resetEncoders() {
@@ -252,9 +252,9 @@ public class Drive extends SubsystemBase {
    * is connected or the heading is being estimated from the wheels, because
    * it resets the pose instead of the gyro (same as 6328).
    */
-  public void zeroHeading() {
-    resetOdometry(new Pose2d(getPose().getTranslation(), Rotation2d.ZERO));
-  }
+  // public void zeroHeading() {
+  //   resetOdometry(new Pose2d(getPose().getTranslation(), Rotation2d.ZERO));
+  // }
 
   /**
    * Returns the heading of the robot.
@@ -270,7 +270,7 @@ public class Drive extends SubsystemBase {
    *
    * @return The turn rate of the robot, in degrees per second
    */
-  public double getTurnRate() {
-    return Units.radiansToDegrees(m_yawRateRadPerSec);
-  }
+  // public double getTurnRate() {
+  //   return Units.radiansToDegrees(m_yawRateRadPerSec);
+  // }
 }

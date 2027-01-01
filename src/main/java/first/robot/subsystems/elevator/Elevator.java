@@ -5,6 +5,7 @@ import org.wpilib.command2.Command;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.telemetry.Telemetry;
+import first.robot.Constants;
 
 public class Elevator extends SubsystemBase {
     private final ElevatorIO io;
@@ -39,7 +40,7 @@ public class Elevator extends SubsystemBase {
         if (closedLoopActive) {
             // Advance the smooth motion profile by 20 ms and send the intermediate setpoint
             // to PID
-            profileSetpoint = profile.calculate(0.02, profileSetpoint, profileGoal);
+            profileSetpoint = profile.calculate(Constants.kLoopPeriodSeconds, profileSetpoint, profileGoal);
             io.setPositionMeters(profileSetpoint.position);
         }
 
