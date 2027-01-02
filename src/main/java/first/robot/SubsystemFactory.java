@@ -9,7 +9,7 @@ import first.robot.subsystems.drive.Drive;
 import first.robot.subsystems.drive.DriveConfig;
 import first.robot.subsystems.drive.GyroIO;
 import first.robot.subsystems.drive.GyroIONone;
-import first.robot.subsystems.drive.GyroIOOnboardIMU;
+import first.robot.subsystems.drive.GyroIOPigeon2;
 import first.robot.subsystems.drive.SwerveModule;
 import first.robot.subsystems.drive.SwerveModuleConfig;
 import first.robot.subsystems.drive.SwerveModuleIO;
@@ -33,7 +33,7 @@ import org.wpilib.telemetry.Telemetry;
  * SystemCore serial number) and picks the right config for that robot. Separately, it picks sim or
  * real IO with {@code RobotBase.isSimulation()}. RobotContainer only sees the finished subsystems.
  */
-public class BuildSubsystem {
+public class SubsystemFactory {
     private static final String ALPHA_SERIAL_NUMBER = "e87b5936b6127978";
     // TODO: fake serial numbers for now. Replace with the real ones.
     private static final String BETA_SERIAL_NUMBER = "FAKE-BETA-SERIAL";
@@ -51,7 +51,7 @@ public class BuildSubsystem {
     private final RobotType robotType;
     private final boolean simulated;
 
-    public BuildSubsystem() {
+    public SubsystemFactory() {
         simulated = RobotBase.isSimulation();
         String serialNum = RobotController.getSerialNumber();
         if (serialNum == null) {
@@ -131,11 +131,11 @@ public class BuildSubsystem {
             config = DriveConfig.beta();
         }
 
-        // No gyro in sim. The empty GyroIO reports connected = false, so Drive
+        // No gyro in sim. The empty GyroIONone reports connected = false, so Drive
         // estimates the heading from the module movement.
         GyroIO gyroIO = new GyroIONone();
         if (!simulated) {
-            gyroIO = new GyroIOOnboardIMU(config.gyroReversed());
+            gyroIO = new GyroIOPigeon2();
         }
 
         return new Drive(
