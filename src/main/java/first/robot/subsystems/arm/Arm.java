@@ -51,6 +51,9 @@ public class Arm extends SubsystemBase {
         // then restarts the profile from the measured angle instead of jumping to the old goal.
         if (RobotState.isDisabled()) {
             closedLoopActive = false;
+            // Replace the SPARK's stored position setpoint. Without this, the SPARK drives
+            // back to the old setpoint the moment the robot is re-enabled.
+            io.setVoltage(0.0);
         }
 
         if (closedLoopActive) {

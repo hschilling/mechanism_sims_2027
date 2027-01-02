@@ -53,6 +53,9 @@ public class Elevator extends SubsystemBase {
         // old goal.
         if (RobotState.isDisabled()) {
             closedLoopActive = false;
+            // Replace the SPARK's stored position setpoint. Without this, the SPARK drives
+            // back to the old setpoint the moment the robot is re-enabled.
+            io.setVoltage(0.0);
         }
 
         // 2. Only run the motion profile and send position setpoints when closed-loop
