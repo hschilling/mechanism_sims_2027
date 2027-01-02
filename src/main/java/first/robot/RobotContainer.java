@@ -61,6 +61,10 @@ public class RobotContainer {
      * gamepads or {@link org.wpilib.command2.button.CommandJoystick Flight joysticks}.
      */
     private void configureBindings() {
+        // Start button: make the direction the robot faces right now "forward" for field-relative
+        // driving. No requirement, so it does not interrupt the drive command.
+        driverController.menu().onTrue(Commands.runOnce(drive::zeroHeading));
+
         // driverController.a().whileTrue(flywheel.runVoltageCommand(6.0));
         // driverController.b().whileTrue(flywheel.runVelocityCommand(3500.0));
 

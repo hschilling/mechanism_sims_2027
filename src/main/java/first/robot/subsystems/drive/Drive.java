@@ -169,9 +169,9 @@ public class Drive extends SubsystemBase {
      *
      * @param pose The pose to which to set the odometry.
      */
-    // public void resetOdometry(Pose2d pose) {
-    //   odometry.resetPosition(rawGyroRotation, getModulePositions(), pose);
-    // }
+    public void resetOdometry(Pose2d pose) {
+        odometry.resetPosition(rawGyroRotation, getModulePositions(), pose);
+    }
 
     /**
      * Method to drive the robot using joystick info.
@@ -241,9 +241,9 @@ public class Drive extends SubsystemBase {
      * robot's x/y position. Works the same whether the gyro is connected or the heading is being
      * estimated from the wheels, because it resets the pose instead of the gyro (same as 6328).
      */
-    // public void zeroHeading() {
-    //   resetOdometry(new Pose2d(getPose().getTranslation(), Rotation2d.ZERO));
-    // }
+    public void zeroHeading() {
+        resetOdometry(new Pose2d(getPose().getTranslation(), Rotation2d.ZERO));
+    }
 
     /**
      * Returns the heading of the robot.

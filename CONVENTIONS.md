@@ -48,7 +48,7 @@ How to write a subsystem in this repo. Copy the arm, elevator, or flywheel. Back
 - Every closed-loop subsystem exposes `atGoal()` (or `atSpeed()` for velocity).
 - `goTo...Command` ends immediately and the mechanism keeps holding. `goTo...AndWaitCommand` ends when `atGoal()` is true, and the mechanism keeps holding.
 - `runVelocityCommand` (flywheel) stops the mechanism when the command ends.
-- A disabled robot clears `closedLoopActive`, so the next "go to" command resyncs from the measured position. Schedule it again after re-enable.
+- A disabled robot clears `closedLoopActive` and sends 0 V, which replaces the SPARK's stored position setpoint so it can't drive back to the old goal on re-enable. The next "go to" command resyncs from the measured position. Schedule it again after re-enable.
 
 ## 8. Style
 

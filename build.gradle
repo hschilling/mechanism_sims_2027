@@ -84,6 +84,9 @@ dependencies {
 test {
     useJUnitPlatform()
     systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
+    // Run each test class in its own fresh JVM. REVLib allows only one SparkMax per CAN ID per
+    // JVM, and the CommandScheduler is shared, so this keeps test classes from affecting each other.
+    forkEvery = 1
 }
 
 // Simulation configuration (e.g. environment variables).

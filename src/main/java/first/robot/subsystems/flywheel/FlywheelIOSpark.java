@@ -46,7 +46,8 @@ public class FlywheelIOSpark implements FlywheelIO {
 
     @Override
     public void updateStates(FlywheelIOStates states) {
-        states.velocityRpm = encoder.getVelocity().get();
+        // The SPARK reports motor RPM; convert to flywheel RPM
+        states.velocityRpm = encoder.getVelocity().get() / config.gearRatio();
         states.appliedVolts = motor.getAppliedOutput().get() * motor.getBusVoltage().get();
         // Total current for the mechanism: leader plus follower (if there is one)
         states.currentAmps = motor.getOutputCurrent().get();
@@ -62,6 +63,7 @@ public class FlywheelIOSpark implements FlywheelIO {
 
     @Override
     public void setVelocityRpm(double targetRpm) {
-        controller.setSetpoint(targetRpm, ControlType.kVelocity);
+        // The SPARK wants motor RPM; convert from flywheel RPM
+        controller.setSetpoint(targetRpm * config.gearRatio(), ControlType.kVelocity);
     }
 }
