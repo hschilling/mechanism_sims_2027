@@ -21,6 +21,8 @@ public record ElevatorConfig(
         double drumRadiusMeters, // Radius of the sprocket/pulley winding the chain/rope
         double minHeightMeters, // Bottom hard stop (usually 0.0 m)
         double maxHeightMeters, // Top hard stop (e.g., 1.5 m)
+        double softLimitMinMeters, // Lowest height the motor is allowed to drive to
+        double softLimitMaxMeters, // Highest height the motor is allowed to drive to
         double maxVelocityMetersPerSec, // Motion profile max speed
         double maxAccelerationMetersPerSecSq, // Motion profile max acceleration
         SparkMaxConfig sparkConfig) {
@@ -49,9 +51,11 @@ public record ElevatorConfig(
 
         // Stop motor output automatically if we get within 5 cm of the hard stops
         double motorRotPerMeter = gearRatio / (2.0 * Math.PI * drumRadiusMeters);
-        spark.softLimit.forwardSoftLimit(1.45 * motorRotPerMeter);
+        double softMin = 0.05;
+        double softMax = 1.45;
+        spark.softLimit.forwardSoftLimit(softMax * motorRotPerMeter);
         spark.softLimit.forwardSoftLimitEnabled(true);
-        spark.softLimit.reverseSoftLimit(0.05 * motorRotPerMeter);
+        spark.softLimit.reverseSoftLimit(softMin * motorRotPerMeter);
         spark.softLimit.reverseSoftLimitEnabled(true);
 
         return new ElevatorConfig(
@@ -65,6 +69,8 @@ public record ElevatorConfig(
                 drumRadiusMeters,
                 0.0, // Bottom: 0.0 m
                 1.5, // Top: 1.5 m
+                softMin,
+                softMax,
                 1.0, // max speed 1.0 m/s
                 2.0, // max acceleration 2.0 m/s^2
                 spark);
@@ -80,8 +86,10 @@ public record ElevatorConfig(
         spark.smartCurrentLimit(40);
         spark.closedLoop.p(0.04);
         spark.closedLoop.feedForward.kG(0.30);
-        spark.softLimit.forwardSoftLimit(1.75 * motorRotPerMeter).forwardSoftLimitEnabled(true);
-        spark.softLimit.reverseSoftLimit(0.05 * motorRotPerMeter).reverseSoftLimitEnabled(true);
+        double softMin = 0.05;
+        double softMax = 1.75;
+        spark.softLimit.forwardSoftLimit(softMax * motorRotPerMeter).forwardSoftLimitEnabled(true);
+        spark.softLimit.reverseSoftLimit(softMin * motorRotPerMeter).reverseSoftLimitEnabled(true);
 
         return new ElevatorConfig(
                 CANPort.CAN_S0,
@@ -94,6 +102,8 @@ public record ElevatorConfig(
                 drumRadiusMeters,
                 0.0,
                 1.8, // Taller 1.8 m mast
+                softMin,
+                softMax,
                 1.0, // max speed 1.0 m/s
                 2.0, // max acceleration 2.0 m/s^2
                 spark);

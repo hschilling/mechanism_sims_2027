@@ -23,6 +23,8 @@ public record ArmConfig(
         double moiKgMetersSq, // Moment of Inertia (J) in kg*m^2
         double minAngleRadians, // Bottom hard stop (0.0 rad = horizontal)
         double maxAngleRadians, // Top hard stop (e.g., 120 deg)
+        double softLimitMinRadians, // Lowest angle the motor is allowed to drive to
+        double softLimitMaxRadians, // Highest angle the motor is allowed to drive to
         double maxVelocityRadPerSec, // Motion profile max speed
         double maxAccelerationRadPerSecSq, // Motion profile max acceleration
         double kCosVolts, // Gravity feedforward volts at horizontal (0 rad), see ArmIOSpark
@@ -53,9 +55,11 @@ public record ArmConfig(
 
         // Stop motor output automatically within 5 degrees of the hard stops
         double motorRotPerRad = gearRatio / (2.0 * Math.PI);
-        spark.softLimit.forwardSoftLimit(Units.degreesToRadians(115.0) * motorRotPerRad);
+        double softMin = Units.degreesToRadians(5.0);
+        double softMax = Units.degreesToRadians(115.0);
+        spark.softLimit.forwardSoftLimit(softMax * motorRotPerRad);
         spark.softLimit.forwardSoftLimitEnabled(true);
-        spark.softLimit.reverseSoftLimit(Units.degreesToRadians(5.0) * motorRotPerRad);
+        spark.softLimit.reverseSoftLimit(softMin * motorRotPerRad);
         spark.softLimit.reverseSoftLimitEnabled(true);
 
         return new ArmConfig(
@@ -70,6 +74,8 @@ public record ArmConfig(
                 moi,
                 Units.degreesToRadians(0.0), // 0 deg = horizontal
                 Units.degreesToRadians(120.0), // 120 deg = past vertical
+                softMin,
+                softMax,
                 2.0, // max speed 2.0 rad/s (~115 deg/s)
                 4.0, // max acceleration 4.0 rad/s^2
                 1.09, // gravity feedforward volts at horizontal (0 deg)
@@ -88,12 +94,10 @@ public record ArmConfig(
         spark.smartCurrentLimit(40);
         spark.closedLoop.p(0.15);
         // Gravity feedforward is NOT set here (no kCos), see kCosVolts below.
-        spark.softLimit
-                .forwardSoftLimit(Units.degreesToRadians(115.0) * motorRotPerRad)
-                .forwardSoftLimitEnabled(true);
-        spark.softLimit
-                .reverseSoftLimit(Units.degreesToRadians(5.0) * motorRotPerRad)
-                .reverseSoftLimitEnabled(true);
+        double softMin = Units.degreesToRadians(5.0);
+        double softMax = Units.degreesToRadians(115.0);
+        spark.softLimit.forwardSoftLimit(softMax * motorRotPerRad).forwardSoftLimitEnabled(true);
+        spark.softLimit.reverseSoftLimit(softMin * motorRotPerRad).reverseSoftLimitEnabled(true);
 
         return new ArmConfig(
                 CANPort.CAN_S0,
@@ -107,6 +111,8 @@ public record ArmConfig(
                 moi,
                 Units.degreesToRadians(0.0),
                 Units.degreesToRadians(120.0),
+                softMin,
+                softMax,
                 2.0, // max speed 2.0 rad/s (~115 deg/s)
                 4.0, // max acceleration 4.0 rad/s^2
                 // 2 NEOs at 60:1 need less voltage per motor than 1 NEO at 50:1!

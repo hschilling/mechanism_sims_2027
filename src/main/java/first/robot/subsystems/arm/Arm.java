@@ -21,6 +21,8 @@ public class Arm extends SubsystemBase {
     private final ArmIO io;
     private final ArmIO.ArmIOStates states = new ArmIO.ArmIOStates();
     private final ArmVisual visual;
+    private final double softLimitMinRadians;
+    private final double softLimitMaxRadians;
     private final TrapezoidProfile profile;
 
     private TrapezoidProfile.State profileGoal = new TrapezoidProfile.State(0.0, 0.0);
@@ -35,6 +37,8 @@ public class Arm extends SubsystemBase {
 
     public Arm(ArmIO io, ArmConfig config) {
         this.io = io;
+        this.softLimitMinRadians = config.softLimitMinRadians();
+        this.softLimitMaxRadians = config.softLimitMaxRadians();
         this.visual = new ArmVisual("Arm/Mechanism", config.armLengthMeters());
         this.profile =
                 new TrapezoidProfile(
@@ -118,7 +122,13 @@ public class Arm extends SubsystemBase {
                                 new TrapezoidProfile.State(
                                         states.positionRadians, states.velocityRadPerSec);
                     }
-                    profileGoal = new TrapezoidProfile.State(targetRadians, 0.0);
+                    profileGoal =
+                            new TrapezoidProfile.State(
+                                    Math.clamp(
+                                            targetRadians,
+                                            softLimitMinRadians,
+                                            softLimitMaxRadians),
+                                    0.0);
                     closedLoopActive = true;
                 });
     }

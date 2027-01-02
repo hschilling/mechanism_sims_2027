@@ -20,6 +20,8 @@ public class Elevator extends SubsystemBase {
     private final ElevatorIO io;
     private final ElevatorIO.ElevatorIOStates states = new ElevatorIO.ElevatorIOStates();
     private final ElevatorVisual visual;
+    private final double softLimitMinMeters;
+    private final double softLimitMaxMeters;
 
     private final TrapezoidProfile profile;
 
@@ -34,6 +36,8 @@ public class Elevator extends SubsystemBase {
 
     public Elevator(ElevatorIO io, ElevatorConfig config) {
         this.io = io;
+        this.softLimitMinMeters = config.softLimitMinMeters();
+        this.softLimitMaxMeters = config.softLimitMaxMeters();
         this.visual = new ElevatorVisual("Elevator/Mechanism", config.maxHeightMeters());
         this.profile =
                 new TrapezoidProfile(
@@ -129,7 +133,10 @@ public class Elevator extends SubsystemBase {
                                 new TrapezoidProfile.State(
                                         states.positionMeters, states.velocityMetersPerSec);
                     }
-                    profileGoal = new TrapezoidProfile.State(meters, 0.0);
+                    profileGoal =
+                            new TrapezoidProfile.State(
+                                    Math.clamp(meters, softLimitMinMeters, softLimitMaxMeters),
+                                    0.0);
                     closedLoopActive = true;
                 });
     }
