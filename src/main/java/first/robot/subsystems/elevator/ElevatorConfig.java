@@ -1,5 +1,6 @@
 package first.robot.subsystems.elevator;
 
+import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import first.robot.Constants.CanIds;
 import org.wpilib.hardware.bus.CANPort;
@@ -43,6 +44,7 @@ public record ElevatorConfig(
         SparkMaxConfig spark = new SparkMaxConfig();
         spark.inverted(false);
         spark.smartCurrentLimit(40);
+        spark.idleMode(SparkBaseConfig.IdleMode.kBrake);
 
         spark.closedLoop.p(0.4); // this worked the well to have the velocity profiles match.
         spark.closedLoop.feedForward.kG(0.57);
@@ -82,6 +84,7 @@ public record ElevatorConfig(
         SparkMaxConfig spark = new SparkMaxConfig();
         spark.inverted(true);
         spark.smartCurrentLimit(40);
+        spark.idleMode(SparkBaseConfig.IdleMode.kBrake);
         spark.closedLoop.p(0.04);
         spark.closedLoop.feedForward.kG(0.30);
         double softMin = 0.05;

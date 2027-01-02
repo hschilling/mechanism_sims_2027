@@ -1,5 +1,6 @@
 package first.robot.subsystems.arm;
 
+import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import first.robot.Constants.CanIds;
 import org.wpilib.hardware.bus.CANPort;
@@ -48,6 +49,7 @@ public record ArmConfig(
         SparkMaxConfig spark = new SparkMaxConfig();
         spark.inverted(false);
         spark.smartCurrentLimit(40);
+        spark.idleMode(SparkBaseConfig.IdleMode.kBrake);
 
         spark.closedLoop.p(0.02);
         // Gravity feedforward is NOT set here (no kCos). ArmIOSpark computes it in Java from
@@ -92,6 +94,7 @@ public record ArmConfig(
         SparkMaxConfig spark = new SparkMaxConfig();
         spark.inverted(true);
         spark.smartCurrentLimit(40);
+        spark.idleMode(SparkBaseConfig.IdleMode.kBrake);
         spark.closedLoop.p(0.15);
         // Gravity feedforward is NOT set here (no kCos), see kCosVolts below.
         double softMin = Units.degreesToRadians(5.0);

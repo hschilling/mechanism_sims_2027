@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import first.robot.SimTestUtil;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.wpilib.command2.CommandScheduler;
@@ -17,12 +18,23 @@ class ArmTest {
     // Shared by every test in this class. REVLib allows only one SparkMax per CAN ID per JVM, so
     // the arm is built once in @BeforeAll, not once per test.
     private static Arm arm;
+    // Latest arm angle, copied from the IO layer (Arm has no public getter for it)
+    private static double angleRadians = 0.0;
 
     @BeforeAll
     static void setUp() {
         SimTestUtil.startEnabledSim();
         ArmConfig config = ArmConfig.alpha();
-        arm = new Arm(new ArmIOSim(config), config);
+        arm =
+                new Arm(
+                        new ArmIOSim(config) {
+                            @Override
+                            public void updateStates(ArmIOStates states) {
+                                super.updateStates(states);
+                                angleRadians = states.positionRadians;
+                            }
+                        },
+                        config);
     }
 
     /**
@@ -44,5 +56,24 @@ class ArmTest {
 
         // atGoal() is the same check goToAngleAndWaitCommand uses (within 2 degrees)
         assertTrue(arm.atGoal(), "arm did not hold " + goalDegrees + " deg");
+    }
+
+    /**
+     * Regression test for bug B2 (FINAL_PASS_REVIEW.md). The SPARK kept its old position setpoint
+     * while disabled, so the arm drove back to the old goal on re-enable, with no command running.
+     */
+    @Test
+    void doesNotMoveAfterDisableAndReenableWithNoCommand() {
+        CommandScheduler.getInstance().schedule(arm.goToAngleCommand(Units.degreesToRadians(45.0)));
+        SimTestUtil.runFor(5.0);
+
+        // Disable long enough for the arm to fall, then enable again. No command is scheduled.
+        SimTestUtil.setEnabled(false);
+        SimTestUtil.runFor(5.0);
+        SimTestUtil.setEnabled(true);
+        SimTestUtil.runFor(1.0);
+
+        double degrees = Units.radiansToDegrees(angleRadians);
+        assertTrue(degrees < 10.0, "arm drove back up to " + degrees + " deg after re-enable");
     }
 }

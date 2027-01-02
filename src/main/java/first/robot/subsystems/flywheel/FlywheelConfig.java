@@ -44,6 +44,7 @@ public record FlywheelConfig(
         SparkMaxConfig spark = new SparkMaxConfig();
         spark.inverted(true);
         spark.smartCurrentLimit(40);
+        spark.idleMode(SparkBaseConfig.IdleMode.kCoast);
         spark.closedLoop.feedForward.kV(12.0 / 5676.0);
         spark.closedLoop.p(0.0001);
 
