@@ -31,7 +31,7 @@ import org.wpilib.telemetry.Telemetry;
  *   <li><b>Chassis frame</b>: 0 = robot forward. This is what Drive, kinematics, and odometry use.
  * </ul>
  *
- * {@code chassisAngle = rawAngle - chassisAngularOffset}
+ * {@code chassisAngle = rawAngle - chassisAngularOffsetRadians}
  *
  * <p>Units: meters, m/s, radians (Rotation2d stores radians internally).
  */
@@ -41,7 +41,7 @@ public class SwerveModule {
     private final String name;
     // Angle between the module's encoder zero and the robot's forward
     // direction, in radians. Comes from SwerveModuleConfig.
-    private final double chassisAngularOffsetRad;
+    private final double chassisAngularOffsetRadians;
 
     // Last commanded target, CHASSIS frame, before optimize. Kept for
     // telemetry only.
@@ -49,13 +49,13 @@ public class SwerveModule {
 
     /**
      * @param io the hardware or sim layer for this module
-     * @param chassisAngularOffsetRad angle between the module's encoder zero and the robot's
-     *     forward direction, in radians (SwerveModuleConfig.chassisAngularOffset())
+     * @param chassisAngularOffsetRadians angle between the module's encoder zero and the robot's
+     *     forward direction, in radians (SwerveModuleConfig.chassisAngularOffsetRadians())
      * @param name short name used for telemetry keys, e.g. "FrontLeft"
      */
-    public SwerveModule(SwerveModuleIO io, double chassisAngularOffsetRad, String name) {
+    public SwerveModule(SwerveModuleIO io, double chassisAngularOffsetRadians, String name) {
         this.io = io;
-        this.chassisAngularOffsetRad = chassisAngularOffsetRad;
+        this.chassisAngularOffsetRadians = chassisAngularOffsetRadians;
         if (name != null) {
             this.name = name;
         } else {
@@ -69,7 +69,7 @@ public class SwerveModule {
 
         // Start the logged target at the current angle so the dashboard doesn't show a
         // fake error before the first command.
-        desiredVelocity.angle = Rotation2d.fromRadians(getChassisAngleRad());
+        desiredVelocity.angle = Rotation2d.fromRadians(getChassisAngleRadians());
     }
 
     /**
@@ -81,13 +81,14 @@ public class SwerveModule {
 
         String prefix = "Drive/SwerveModule/" + name + "/";
         Telemetry.log(prefix + "DrivePositionMeters", states.drivePositionMeters);
-        Telemetry.log(prefix + "DriveVelocityMps", states.driveVelocityMetersPerSec);
-        Telemetry.log(prefix + "DriveDesiredVelocityMps", desiredVelocity.velocity);
+        Telemetry.log(prefix + "DriveVelocityMetersPerSec", states.driveVelocityMetersPerSec);
+        Telemetry.log(prefix + "DriveDesiredVelocityMetersPerSec", desiredVelocity.velocity);
         Telemetry.log(prefix + "DriveAppliedVolts", states.driveAppliedVolts);
         Telemetry.log(prefix + "DriveCurrentAmps", states.driveCurrentAmps);
         // Angles logged in degrees (chassis frame) because they are easier to read
-        Telemetry.log(prefix + "TurnAngleDeg", Units.radiansToDegrees(getChassisAngleRad()));
-        Telemetry.log(prefix + "TurnDesiredAngleDeg", desiredVelocity.angle.getDegrees());
+        Telemetry.log(
+                prefix + "TurnAngleDegrees", Units.radiansToDegrees(getChassisAngleRadians()));
+        Telemetry.log(prefix + "TurnDesiredAngleDegrees", desiredVelocity.angle.getDegrees());
         Telemetry.log(prefix + "TurnAppliedVolts", states.turnAppliedVolts);
         Telemetry.log(prefix + "TurnCurrentAmps", states.turnCurrentAmps);
     }
@@ -96,8 +97,8 @@ public class SwerveModule {
      * SwerveModule angle in the CHASSIS frame, in radians. raw encoder angle (rad) - chassis
      * angular offset (rad).
      */
-    private double getChassisAngleRad() {
-        return states.turnPositionRadians - chassisAngularOffsetRad;
+    private double getChassisAngleRadians() {
+        return states.turnPositionRadians - chassisAngularOffsetRadians;
     }
 
     /**
@@ -108,7 +109,7 @@ public class SwerveModule {
     public SwerveModuleVelocity getVelocity() {
         return new SwerveModuleVelocity(
                 states.driveVelocityMetersPerSec, // m/s
-                Rotation2d.fromRadians(getChassisAngleRad())); // fromRadians expects radians
+                Rotation2d.fromRadians(getChassisAngleRadians())); // fromRadians expects radians
     }
 
     /**
@@ -120,7 +121,7 @@ public class SwerveModule {
     public SwerveModulePosition getPosition() {
         return new SwerveModulePosition(
                 states.drivePositionMeters, // meters
-                Rotation2d.fromRadians(getChassisAngleRad())); // fromRadians expects radians
+                Rotation2d.fromRadians(getChassisAngleRadians())); // fromRadians expects radians
     }
 
     /**
@@ -140,7 +141,7 @@ public class SwerveModule {
                 new SwerveModuleVelocity(
                         newDesiredVelocity.velocity, // m/s, unchanged
                         newDesiredVelocity.angle.plus(
-                                Rotation2d.fromRadians(chassisAngularOffsetRad)));
+                                Rotation2d.fromRadians(chassisAngularOffsetRadians)));
 
         // Where the module is pointing now, raw encoder frame (radians), from
         // this loop's updateStates().
@@ -160,10 +161,10 @@ public class SwerveModule {
     }
 
     /** Resets the drive distance to 0 meters. Does not touch the turn angle. */
-    public void resetEncoders() {
+    public void resetDrivePosition() {
         io.resetDrivePosition(0.0);
         // Also update the saved reading, so getPosition() returns 0 m right away.
-        // Drive.resetEncoders() reads positions immediately after this to re-sync
+        // Drive.resetDrivePosition() reads positions immediately after this to re-sync
         // odometry; without this line it would get the old distance until the
         // next updateStates(), and the pose would jump.
         states.drivePositionMeters = 0.0;

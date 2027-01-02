@@ -21,6 +21,6 @@ public interface ElevatorIO {
     /** Commands the elevator to hold a target height in meters. */
     void setPositionMeters(double targetMeters);
 
-    // In ElevatorIO.java
+    /** Resets position of the elevator encoder. */
     void resetPosition(double positionMeters);
 }

@@ -62,8 +62,8 @@ public class FlywheelIOSpark implements FlywheelIO {
     }
 
     @Override
-    public void setVelocityRpm(double targetRpm) {
+    public void setVelocityRpm(double goalRpm) {
         // The SPARK wants motor RPM; convert from flywheel RPM
-        controller.setSetpoint(targetRpm * config.gearRatio(), ControlType.kVelocity);
+        controller.setSetpoint(goalRpm * config.gearRatio(), ControlType.kVelocity);
     }
 }

@@ -1,7 +1,7 @@
 package first.robot.subsystems.elevator;
 
 import com.revrobotics.spark.config.SparkMaxConfig;
-import first.robot.Constants.CanIDs;
+import first.robot.Constants.CanIds;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.util.Units;
@@ -13,7 +13,7 @@ import org.wpilib.math.util.Units;
 public record ElevatorConfig(
         CANPort canPort,
         int canId, // Leader motor CAN ID
-        int followerCanId, // Second motor CAN ID, or CanIDs.NO_FOLLOWER if there is only one motor
+        int followerCanId, // Second motor CAN ID, or CanIds.NO_FOLLOWER if there is only one motor
         boolean followerInverted, // true if the follower must spin OPPOSITE the leader
         DCMotor motor, // Motor type AND count: getNEO(1) with no follower, getNEO(2) with one
         double gearRatio, // Motor rotations per 1 drum rotation (e.g., 10.0 = 10:1 reduction)
@@ -44,9 +44,7 @@ public record ElevatorConfig(
         spark.inverted(false);
         spark.smartCurrentLimit(40);
 
-        spark.closedLoop.p(
-                0.4); // this worked the best to have the velocity profiles match. Could do a little
-        // more but this is good
+        spark.closedLoop.p(0.4); // this worked the well to have the velocity profiles match.
         spark.closedLoop.feedForward.kG(0.57);
 
         // Stop motor output automatically if we get within 5 cm of the hard stops
@@ -60,8 +58,8 @@ public record ElevatorConfig(
 
         return new ElevatorConfig(
                 CANPort.CAN_S0,
-                CanIDs.ELEVATOR_CANID,
-                CanIDs.NO_FOLLOWER, // one motor, no follower
+                CanIds.ELEVATOR_CAN_ID,
+                CanIds.NO_FOLLOWER, // one motor, no follower
                 false,
                 DCMotor.getNEO(1), // 1 REV NEO motor
                 gearRatio,
@@ -88,13 +86,15 @@ public record ElevatorConfig(
         spark.closedLoop.feedForward.kG(0.30);
         double softMin = 0.05;
         double softMax = 1.75;
-        spark.softLimit.forwardSoftLimit(softMax * motorRotPerMeter).forwardSoftLimitEnabled(true);
-        spark.softLimit.reverseSoftLimit(softMin * motorRotPerMeter).reverseSoftLimitEnabled(true);
+        spark.softLimit.forwardSoftLimit(softMax * motorRotPerMeter);
+        spark.softLimit.forwardSoftLimitEnabled(true);
+        spark.softLimit.reverseSoftLimit(softMin * motorRotPerMeter);
+        spark.softLimit.reverseSoftLimitEnabled(true);
 
         return new ElevatorConfig(
                 CANPort.CAN_S0,
-                CanIDs.ELEVATOR_CANID,
-                CanIDs.ELEVATOR_FOLLOWER_CANID, // second NEO follows the first
+                CanIds.ELEVATOR_CAN_ID,
+                CanIds.ELEVATOR_FOLLOWER_CAN_ID, // second NEO follows the first
                 false, // TODO: set to match how the motors are mounted
                 DCMotor.getNEO(2), // Upgraded to 2 NEOs!
                 gearRatio,

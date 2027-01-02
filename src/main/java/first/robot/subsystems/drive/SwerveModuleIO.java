@@ -72,5 +72,5 @@ public interface SwerveModuleIO {
     public void setDriveVelocityMetersPerSec(double speedMetersPerSec);
 
     /** Runs the turn motor closed loop to this raw angle, in radians. */
-    public void setTurnPositionRadians(double angleRad);
+    public void setTurnPositionRadians(double angleRadians);
 }

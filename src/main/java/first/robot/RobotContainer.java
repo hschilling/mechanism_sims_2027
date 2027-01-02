@@ -12,9 +12,7 @@ import first.robot.subsystems.flywheel.Flywheel;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
 import org.wpilib.command2.RunCommand;
-import org.wpilib.command2.button.CommandGamepad;
 import org.wpilib.command2.button.CommandXboxController;
-import org.wpilib.command2.button.Trigger;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.util.Units;
 
@@ -40,7 +38,7 @@ public class RobotContainer {
 
         // BuildSubsystem figures out which robot this is and builds the right
         // subsystems.
-        BuildSubsystem buildSubsystem = new BuildSubsystem();
+        SubsystemFactory buildSubsystem = new SubsystemFactory();
         flywheel = buildSubsystem.buildFlywheel();
 
         elevator = buildSubsystem.buildElevator();
@@ -53,41 +51,27 @@ public class RobotContainer {
         defaultCommands();
     }
 
-    /**
-     * Use this method to define your trigger->command mappings. Triggers can be created via the
-     * {@link Trigger#Trigger(java.util.function.BooleanSupplier)} constructor with an arbitrary
-     * predicate, or via the named factories in {@link
-     * org.wpilib.command2.button.CommandGenericHID}'s subclasses for {@link CommandGamepad Gamepad}
-     * gamepads or {@link org.wpilib.command2.button.CommandJoystick Flight joysticks}.
-     */
+    /** Use this method to define your trigger->command mappings. */
     private void configureBindings() {
+        // drive
+
         // Start button: make the direction the robot faces right now "forward" for field-relative
         // driving. No requirement, so it does not interrupt the drive command.
         driverController.menu().onTrue(Commands.runOnce(drive::zeroHeading));
+        driverController.x().onTrue(Commands.runOnce(drive::setX));
 
-        // driverController.a().whileTrue(flywheel.runVoltageCommand(6.0));
-        // driverController.b().whileTrue(flywheel.runVelocityCommand(3500.0));
+        // flywheel
+        driverController.b().whileTrue(flywheel.runVelocityCommand(3500.0));
 
-        // Inside configureBindings():
-        // // driverController.a().whileTrue(elevator.runVoltageCommand(4.0));
-        // // driverController.b().whileTrue(elevator.runVoltageCommand(-2.0));
-        // driverController.x().onTrue(elevator.goToHeightCommand(1.0)); // Go to 1.0 m
-        // driverController.y().onTrue(elevator.goToHeightCommand(0.2)); // Go to 0.2 m
+        // elevator
+        driverController.y().onTrue(elevator.goToHeightCommand(1.0));
 
-        // Inside configureBindings():
-        driverController.a().whileTrue(arm.runVoltageCommand(3.0));
-        driverController.b().whileTrue(arm.runVoltageCommand(-2.0));
-
+        // arm
         driverController
-                .x()
+                .a()
                 .onTrue(
                         arm.goToAngleCommand(
                                 Units.degreesToRadians(30.0))); // 30 deg (heavy gravity!)
-        driverController
-                .y()
-                .onTrue(
-                        arm.goToAngleCommand(
-                                Units.degreesToRadians(90.0))); // 90 deg (zero gravity!)
     }
 
     private void defaultCommands() {
@@ -118,9 +102,5 @@ public class RobotContainer {
     public Command getAutonomousCommand() {
         // An example command will be run in autonomous
         return Commands.none();
-    }
-
-    public CommandXboxController getCommandXboxController() {
-        return driverController;
     }
 }

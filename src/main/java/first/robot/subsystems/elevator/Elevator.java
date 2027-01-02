@@ -30,7 +30,7 @@ public class Elevator extends SubsystemBase {
     // Tracks who is currently in charge of the motor:
     // true -> periodic() steps TrapezoidProfile and sends position setpoints to the
     // SPARK MAX.
-    // false -> periodic() leaves the motor alone so manual voltage, stop(), or
+    // false -> periodic() leaves the motor alone so manual voltage, or
     // startup idle stays in control.
     private boolean closedLoopActive = false;
 
@@ -73,14 +73,14 @@ public class Elevator extends SubsystemBase {
         }
 
         Telemetry.log("Elevator/PositionMeters", states.positionMeters);
-        Telemetry.log("Elevator/VelocityMetersPerSec", states.velocityMetersPerSec);
         Telemetry.log("Elevator/GoalMeters", profileGoal.position);
         Telemetry.log("Elevator/SetpointMeters", profileSetpoint.position);
-        Telemetry.log("Elevator/AppliedVolts", states.appliedVolts);
-        Telemetry.log("Elevator/CurrentAmps", states.currentAmps);
+        Telemetry.log("Elevator/VelocityMetersPerSec", states.velocityMetersPerSec);
         Telemetry.log("Elevator/SetpointVelocityMetersPerSec", profileSetpoint.velocity);
         Telemetry.log("Elevator/ClosedLoopActive", closedLoopActive);
-        visual.update(states.positionMeters, profileGoal.position);
+        Telemetry.log("Elevator/AppliedVolts", states.appliedVolts);
+        Telemetry.log("Elevator/CurrentAmps", states.currentAmps);
+        visual.update(states.positionMeters, profileGoal.position, atGoal());
     }
 
     /**
@@ -113,8 +113,8 @@ public class Elevator extends SubsystemBase {
      * so it can be chained (for example "raise the elevator, then shoot"). The elevator keeps
      * holding the height after the command ends.
      */
-    public Command goToHeightAndWaitCommand(double meters) {
-        return goToHeightCommand(meters).andThen(Commands.waitUntil(this::atGoal));
+    public Command goToHeightAndWaitCommand(double targetMeters) {
+        return goToHeightCommand(targetMeters).andThen(Commands.waitUntil(this::atGoal));
     }
 
     /**
@@ -122,7 +122,7 @@ public class Elevator extends SubsystemBase {
      * PID. Ends immediately; use {@link #goToHeightAndWaitCommand} to wait for the elevator to
      * arrive.
      */
-    public Command goToHeightCommand(double meters) {
+    public Command goToHeightCommand(double targetMeters) {
         return runOnce(
                 () -> {
                     // If we were previously stopped or in manual voltage mode, sync the profile's
@@ -135,7 +135,8 @@ public class Elevator extends SubsystemBase {
                     }
                     profileGoal =
                             new TrapezoidProfile.State(
-                                    Math.clamp(meters, softLimitMinMeters, softLimitMaxMeters),
+                                    Math.clamp(
+                                            targetMeters, softLimitMinMeters, softLimitMaxMeters),
                                     0.0);
                     closedLoopActive = true;
                 });

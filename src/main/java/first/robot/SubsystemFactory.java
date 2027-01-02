@@ -160,6 +160,6 @@ public class SubsystemFactory {
         } else {
             io = new SwerveModuleIOWpilibSim(config);
         }
-        return new SwerveModule(io, config.chassisAngularOffset(), name);
+        return new SwerveModule(io, config.chassisAngularOffsetRadians(), name);
     }
 }

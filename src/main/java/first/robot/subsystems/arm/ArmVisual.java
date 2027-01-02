@@ -10,8 +10,6 @@ import org.wpilib.util.Color8Bit;
 
 /** Mechanism2d drawing of the arm (visual, telemetry only). Takes the angle in radians. */
 public class ArmVisual {
-    private static final double AT_TARGET_TOLERANCE_DEG = 2.0;
-
     private static final Color8Bit COLOR_TOWER = new Color8Bit(Color.GRAY);
     private static final Color8Bit COLOR_MOVING = new Color8Bit(Color.DEEP_SKY_BLUE);
     private static final Color8Bit COLOR_AT_TARGET = new Color8Bit(Color.LIME_GREEN);
@@ -44,14 +42,13 @@ public class ArmVisual {
                                 "ActualArm", armLengthMeters, 0.0, 12.0, COLOR_MOVING));
     }
 
-    public void update(double actualRadians, double targetRadians) {
+    public void update(double actualRadians, double targetRadians, boolean atTarget) {
         double actualDeg = Units.radiansToDegrees(actualRadians);
         double targetDeg = Units.radiansToDegrees(targetRadians);
 
         armLigament.setAngle(actualDeg);
         targetLigament.setAngle(targetDeg);
 
-        boolean atTarget = Math.abs(actualDeg - targetDeg) <= AT_TARGET_TOLERANCE_DEG;
         if (atTarget) {
             armLigament.setColor(COLOR_AT_TARGET);
         } else {

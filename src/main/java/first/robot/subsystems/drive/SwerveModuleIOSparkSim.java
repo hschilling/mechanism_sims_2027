@@ -64,7 +64,7 @@ public class SwerveModuleIOSparkSim extends SwerveModuleIOSpark {
 
         // Drive SPARK sim. Its iterate() gets motor RPM, so the plain motor model
         // is right for its current calculation.
-        driveSparkSim = new SparkFlexSim(drivingSpark, driveMotor);
+        driveSparkSim = new SparkFlexSim(driveSpark, driveMotor);
 
         // Turn SPARK sim. Its iterate() gets MODULE RPM (see class comment). The
         // SPARK sim also uses that speed to estimate motor current, so give it the
@@ -73,24 +73,27 @@ public class SwerveModuleIOSparkSim extends SwerveModuleIOSpark {
         // motor is nearly stalled and the 20 A current limit would cut in.
         turnSparkSim =
                 new SparkMaxSim(
-                        turningSpark,
-                        turnMotor.withReduction(SwerveSimConstants.TURNING_MOTOR_REDUCTION));
+                        turnSpark,
+                        turnMotor.withReduction(SwerveSimConstants.TURN_MOTOR_REDUCTION));
 
         // Physics. Arguments: motor, moment of inertia (kg*m^2), gear reduction
         // (motor turns per output turn). Same physics as SwerveModuleIOWpilibSim.
+        // Note: the 2027 Models class has no "wheel" factory. A DCMotorSim needs this two-state
+        // (position + velocity) model, and the single-jointed-arm one is the right fit for a wheel
+        // too.
         driveSim =
                 new DCMotorSim(
                         Models.singleJointedArmFromPhysicalConstants(
                                 driveMotor,
-                                SwerveSimConstants.DRIVE_MOMENT_OF_INERTIA,
-                                ModuleConstants.DRIVING_MOTOR_REDUCTION),
+                                SwerveSimConstants.DRIVE_MOMENT_OF_INERTIA_KG_METERS_SQ,
+                                ModuleConstants.DRIVE_MOTOR_REDUCTION),
                         driveMotor);
         turnSim =
                 new DCMotorSim(
                         Models.singleJointedArmFromPhysicalConstants(
                                 turnMotor,
-                                SwerveSimConstants.TURN_MOMENT_OF_INERTIA,
-                                SwerveSimConstants.TURNING_MOTOR_REDUCTION),
+                                SwerveSimConstants.TURN_MOMENT_OF_INERTIA_KG_METERS_SQ,
+                                SwerveSimConstants.TURN_MOTOR_REDUCTION),
                         turnMotor);
 
         // Start the drive distance at 0 m (the parent constructor's zeroing ran before
@@ -110,7 +113,7 @@ public class SwerveModuleIOSparkSim extends SwerveModuleIOSpark {
         driveSim.update(dt);
         // wheel rad/s -> wheel RPM -> MOTOR RPM (drive feedback is on the motor)
         double wheelRpm = Units.radiansPerSecondToRotationsPerMinute(driveSim.getAngularVelocity());
-        double driveMotorRpm = wheelRpm * ModuleConstants.DRIVING_MOTOR_REDUCTION;
+        double driveMotorRpm = wheelRpm * ModuleConstants.DRIVE_MOTOR_REDUCTION;
         driveSparkSim.iterate(driveMotorRpm, busVoltage, dt);
 
         // Turn: same steps
@@ -147,7 +150,7 @@ public class SwerveModuleIOSparkSim extends SwerveModuleIOSpark {
             // meters / (meters per motor rotation) = motor rotations, which is what
             // SparkSim.setPosition expects
             driveSparkSim.setPosition(
-                    positionMeters / ModuleConstants.DRIVING_ENCODER_POSITION_FACTOR);
+                    positionMeters / ModuleConstants.DRIVE_ENCODER_POSITION_FACTOR);
         }
     }
 }

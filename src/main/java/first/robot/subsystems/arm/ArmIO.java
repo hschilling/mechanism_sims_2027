@@ -18,9 +18,9 @@ public interface ArmIO {
     /** Runs the arm at a raw open-loop voltage (for testing). */
     void setVoltage(double volts);
 
-    /** Resets the relative encoder to a known angle in radians (e.g., 0.0 at horizontal). */
-    void resetPosition(double positionRadians);
-
     /** Commands the arm to hold a target angle in radians. */
     void setPositionRadians(double targetRadians);
+
+    /** Resets the relative encoder to a known angle in radians (e.g., 0.0 at horizontal). */
+    void resetPosition(double positionRadians);
 }

@@ -26,16 +26,16 @@ public final class Constants {
         public static final double DRIVE_DEADBAND = 0.05;
     }
 
-    public static final class CanIDs {
-        public static final int ELEVATOR_CANID = 51;
-        public static final int FLYWHEEL_CANID = 52;
-        public static final int ARM_CANID = 53;
+    public static final class CanIds {
+        public static final int ELEVATOR_CAN_ID = 51;
+        public static final int FLYWHEEL_CAN_ID = 52;
+        public static final int ARM_CAN_ID = 53;
 
         // Second motors (followers) for mechanisms with two motors. Used by the beta
         // configs. TODO: placeholder IDs; set these to match the real wiring.
-        public static final int ELEVATOR_FOLLOWER_CANID = 54;
-        public static final int FLYWHEEL_FOLLOWER_CANID = 55;
-        public static final int ARM_FOLLOWER_CANID = 56;
+        public static final int ELEVATOR_FOLLOWER_CAN_ID = 54;
+        public static final int FLYWHEEL_FOLLOWER_CAN_ID = 55;
+        public static final int ARM_FOLLOWER_CAN_ID = 56;
 
         // Use this as the follower CAN ID when a mechanism has only one motor.
         public static final int NO_FOLLOWER = -1;
@@ -44,43 +44,35 @@ public final class Constants {
     public static final class DriveConstants {
         // Pigeon 2 gyro CAN ID (only used if GyroIOPigeon2 is used).
         // Everything else about the drivetrain is in DriveConfig.
-        public static final int PIGEON_CANID = 3;
+        public static final int PIGEON_CAN_ID = 3;
     }
 
     public static final class ModuleConstants {
         // The MAXSwerve module can be configured with one of three pinion gears: 12T,
         // 13T, or 14T. This changes the drive speed of the module (a pinion gear with
         // more teeth will result in a robot that drives faster).
-        public static final int DRIVING_MOTOR_PINION_TEETH = 14;
+        public static final int DRIVE_MOTOR_PINION_TEETH = 14;
 
         // Calculations required for driving motor conversion factors and feed forward
-        public static final double DRIVING_MOTOR_FREE_SPEED_RPS =
+        public static final double DRIVE_MOTOR_FREE_SPEED_RPS =
                 VortexMotorConstants.FREE_SPEED_RPM / 60;
         public static final double WHEEL_DIAMETER_METERS = 0.0762;
         public static final double WHEEL_CIRCUMFERENCE_METERS = WHEEL_DIAMETER_METERS * Math.PI;
         // 45 teeth on the wheel's bevel gear, 22 teeth on the first-stage spur gear, 15
         // teeth on the bevel pinion
-        public static final double DRIVING_MOTOR_REDUCTION =
-                (45.0 * 22) / (DRIVING_MOTOR_PINION_TEETH * 15);
-        // Wheel rotations per second times circumference gives meters per second.
-        public static final double DRIVE_WHEEL_FREE_SPEED_METERS_PER_SEC =
-                (DRIVING_MOTOR_FREE_SPEED_RPS * WHEEL_CIRCUMFERENCE_METERS)
-                        / DRIVING_MOTOR_REDUCTION;
+        public static final double DRIVE_MOTOR_REDUCTION =
+                (45.0 * 22) / (DRIVE_MOTOR_PINION_TEETH * 15);
 
         // SPARK encoders report native units (rotations and RPM), so these factors
         // convert them to mechanism units.
         // Meters per motor rotation.
-        public static final double DRIVING_ENCODER_POSITION_FACTOR =
-                WHEEL_CIRCUMFERENCE_METERS / DRIVING_MOTOR_REDUCTION;
+        public static final double DRIVE_ENCODER_POSITION_FACTOR =
+                WHEEL_CIRCUMFERENCE_METERS / DRIVE_MOTOR_REDUCTION;
         // Meters per second per motor RPM.
-        public static final double DRIVING_ENCODER_VELOCITY_FACTOR =
-                DRIVING_ENCODER_POSITION_FACTOR / 60.0;
+        public static final double DRIVE_ENCODER_VELOCITY_FACTOR =
+                DRIVE_ENCODER_POSITION_FACTOR / 60.0;
         // Radians per rotation of the turning absolute encoder.
-        public static final double TURNING_ENCODER_POSITION_FACTOR = 2 * Math.PI;
-
-        public static final class NeoMotorConstants {
-            public static final double FREE_SPEED_RPM = 5676;
-        }
+        public static final double TURN_ENCODER_POSITION_FACTOR = 2 * Math.PI;
 
         public static final class VortexMotorConstants {
             public static final double FREE_SPEED_RPM = 6784;
@@ -106,13 +98,13 @@ public final class Constants {
         // Moment of inertia in kg*m^2, at the OUTPUT side of each gearbox.
         // Drive: stands in for 1/4 of the robot's mass on each wheel, roughly
         // (robot mass / 4) * wheelRadius^2. TODO: estimate from the real robot.
-        public static final double DRIVE_MOMENT_OF_INERTIA = 0.025;
-        public static final double TURN_MOMENT_OF_INERTIA = 0.004;
+        public static final double DRIVE_MOMENT_OF_INERTIA_KG_METERS_SQ = 0.025;
+        public static final double TURN_MOMENT_OF_INERTIA_KG_METERS_SQ = 0.004;
 
         // MAXSwerve steering gearbox: motor turns per module turn (about 46.4:1).
         // Only the sim needs this. The real robot's absolute encoder is on the
         // module output, so it reads the module angle directly.
-        public static final double TURNING_MOTOR_REDUCTION = 9424.0 / 203.0;
+        public static final double TURN_MOTOR_REDUCTION = 9424.0 / 203.0;
 
         // ---- Gains: used ONLY by SwerveModuleIOWpilibSim ----
         // (SwerveModuleIOSparkSim uses the real SPARK gains in SwerveModuleConfig.)
@@ -127,7 +119,7 @@ public final class Constants {
         // (For the 14T pinion this is about 0.078.)
         public static final double DRIVE_SIM_KS = 0.0;
         public static final double DRIVE_SIM_KV =
-                ModuleConstants.DRIVING_MOTOR_REDUCTION / DCMotor.getNeoVortex(1).Kv;
+                ModuleConstants.DRIVE_MOTOR_REDUCTION / DCMotor.getNeoVortex(1).Kv;
 
         // Turn position PID. kP units: volts per radian of error.
         public static final double TURN_SIM_P = 8.0;

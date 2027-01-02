@@ -36,40 +36,40 @@ import first.robot.Constants.ModuleConstants;
  * ModuleConstants factors. This is the ONLY class where those factors belong.
  *
  * <ul>
- *   <li>DRIVING_ENCODER_POSITION_FACTOR: meters per motor rotation
- *   <li>DRIVING_ENCODER_VELOCITY_FACTOR: (m/s) per motor RPM
- *   <li>TURNING_ENCODER_POSITION_FACTOR: radians per rotation (2*pi)
+ *   <li>DRIVE_ENCODER_POSITION_FACTOR: meters per motor rotation
+ *   <li>DRIVE_ENCODER_VELOCITY_FACTOR: (m/s) per motor RPM
+ *   <li>TURN_ENCODER_POSITION_FACTOR: radians per rotation (2*pi)
  * </ul>
  */
 public class SwerveModuleIOSpark implements SwerveModuleIO {
     // protected so SwerveModuleIOSparkSim can wrap these in REV's SPARK simulator
-    protected final SparkFlex drivingSpark;
-    protected final SparkMax turningSpark;
+    protected final SparkFlex driveSpark;
+    protected final SparkMax turnSpark;
 
-    private final RelativeEncoder drivingEncoder;
-    private final AbsoluteEncoder turningEncoder;
+    private final RelativeEncoder driveEncoder;
+    private final AbsoluteEncoder turnEncoder;
 
-    private final SparkClosedLoopController drivingClosedLoopController;
-    private final SparkClosedLoopController turningClosedLoopController;
+    private final SparkClosedLoopController driveClosedLoopController;
+    private final SparkClosedLoopController turnClosedLoopController;
 
     public SwerveModuleIOSpark(SwerveModuleConfig config) {
-        drivingSpark = new SparkFlex(config.canPort(), config.driveCanId(), MotorType.kBrushless);
-        turningSpark = new SparkMax(config.canPort(), config.turnCanId(), MotorType.kBrushless);
+        driveSpark = new SparkFlex(config.canPort(), config.driveCanId(), MotorType.kBrushless);
+        turnSpark = new SparkMax(config.canPort(), config.turnCanId(), MotorType.kBrushless);
 
-        drivingEncoder = drivingSpark.getEncoder();
-        turningEncoder = turningSpark.getAbsoluteEncoder();
+        driveEncoder = driveSpark.getEncoder();
+        turnEncoder = turnSpark.getAbsoluteEncoder();
 
-        drivingClosedLoopController = drivingSpark.getClosedLoopController();
-        turningClosedLoopController = turningSpark.getClosedLoopController();
+        driveClosedLoopController = driveSpark.getClosedLoopController();
+        turnClosedLoopController = turnSpark.getClosedLoopController();
 
         // Apply the respective configurations to the SPARKS. Reset parameters before
         // applying the configuration to bring the SPARK to a known good state. Persist
         // the settings to the SPARK to avoid losing them on a power cycle.
-        drivingSpark.configure(
+        driveSpark.configure(
                 config.driveConfig(),
                 ResetMode.kResetSafeParameters,
                 PersistMode.kPersistParameters);
-        turningSpark.configure(
+        turnSpark.configure(
                 config.turnConfig(),
                 ResetMode.kResetSafeParameters,
                 PersistMode.kPersistParameters);
@@ -81,56 +81,55 @@ public class SwerveModuleIOSpark implements SwerveModuleIO {
     @Override
     public void updateStates(SwerveModuleIOStates states) {
         states.drivePositionMeters = getDriveEncoderPosition();
-        states.driveVelocityMetersPerSec = getDriveEncoderSpeedMPS();
+        states.driveVelocityMetersPerSec = getDriveVelocityMetersPerSec();
         // applied output is a duty cycle (-1 to 1); times bus voltage (volts) = volts
         states.driveAppliedVolts =
-                drivingSpark.getAppliedOutput().get() * drivingSpark.getBusVoltage().get();
-        states.driveCurrentAmps = drivingSpark.getOutputCurrent().get(); // amps
+                driveSpark.getAppliedOutput().get() * driveSpark.getBusVoltage().get();
+        states.driveCurrentAmps = driveSpark.getOutputCurrent().get(); // amps
 
         states.turnPositionRadians = getTurnEncoderPosition();
         states.turnAppliedVolts =
-                turningSpark.getAppliedOutput().get() * turningSpark.getBusVoltage().get();
-        states.turnCurrentAmps = turningSpark.getOutputCurrent().get(); // amps
+                turnSpark.getAppliedOutput().get() * turnSpark.getBusVoltage().get();
+        states.turnCurrentAmps = turnSpark.getOutputCurrent().get(); // amps
     }
 
     private double getDriveEncoderPosition() {
         // motor rotations * (meters per motor rotation) = meters
-        return drivingEncoder.getPosition().get() * ModuleConstants.DRIVING_ENCODER_POSITION_FACTOR;
+        return driveEncoder.getPosition().get() * ModuleConstants.DRIVE_ENCODER_POSITION_FACTOR;
     }
 
-    private double getDriveEncoderSpeedMPS() {
+    private double getDriveVelocityMetersPerSec() {
         // motor RPM * ((m/s) per motor RPM) = m/s
-        return drivingEncoder.getVelocity().get() * ModuleConstants.DRIVING_ENCODER_VELOCITY_FACTOR;
+        return driveEncoder.getVelocity().get() * ModuleConstants.DRIVE_ENCODER_VELOCITY_FACTOR;
     }
 
     private double getTurnEncoderPosition() {
         // module rotations (0 to 1) * (2*pi radians per rotation) = radians (0 to 2*pi)
-        return turningEncoder.getPosition().get() * ModuleConstants.TURNING_ENCODER_POSITION_FACTOR;
+        return turnEncoder.getPosition().get() * ModuleConstants.TURN_ENCODER_POSITION_FACTOR;
     }
 
     @Override
     public void resetDrivePosition(double positionMeters) {
         // meters / (meters per motor rotation) = motor rotations (what the SPARK
         // expects)
-        drivingEncoder.setPosition(
-                positionMeters / ModuleConstants.DRIVING_ENCODER_POSITION_FACTOR);
+        driveEncoder.setPosition(positionMeters / ModuleConstants.DRIVE_ENCODER_POSITION_FACTOR);
     }
 
     @Override
     public void setDriveVelocityMetersPerSec(double speedMetersPerSec) {
         // kVelocity setpoint is in the SPARK's native velocity unit: MOTOR RPM.
         // m/s / ((m/s) per motor RPM) = motor RPM
-        drivingClosedLoopController.setSetpoint(
-                speedMetersPerSec / ModuleConstants.DRIVING_ENCODER_VELOCITY_FACTOR,
+        driveClosedLoopController.setSetpoint(
+                speedMetersPerSec / ModuleConstants.DRIVE_ENCODER_VELOCITY_FACTOR,
                 ControlType.kVelocity);
     }
 
     @Override
-    public void setTurnPositionRadians(double angleRad) {
+    public void setTurnPositionRadians(double angleRadians) {
         // kPosition setpoint is in the absolute encoder's native unit: ROTATIONS.
         // radians / (2*pi radians per rotation) = rotations. Negative values are OK
         // because position wrapping (0 to 1) is enabled in SwerveModuleConfig.
-        turningClosedLoopController.setSetpoint(
-                angleRad / ModuleConstants.TURNING_ENCODER_POSITION_FACTOR, ControlType.kPosition);
+        turnClosedLoopController.setSetpoint(
+                angleRadians / ModuleConstants.TURN_ENCODER_POSITION_FACTOR, ControlType.kPosition);
     }
 }

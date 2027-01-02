@@ -21,5 +21,5 @@ public interface FlywheelIO {
     void setVoltage(double volts);
 
     /** Commands the flywheel to spin at a target velocity in RPM. */
-    void setVelocityRpm(double targetRpm);
+    void setVelocityRpm(double goalRpm);
 }

@@ -71,12 +71,6 @@ public class ArmIOSpark implements ArmIO {
     }
 
     @Override
-    public void resetPosition(double positionRadians) {
-        double rotations = positionRadians * config.motorRotationsPerRadian();
-        encoder.setPosition(rotations);
-    }
-
-    @Override
     public void setPositionRadians(double targetRadians) {
         double targetRotations = targetRadians * config.motorRotationsPerRadian();
         // Gravity feedforward: full kCosVolts at horizontal (0 rad), zero at vertical.
@@ -84,5 +78,11 @@ public class ArmIOSpark implements ArmIO {
         double gravityVolts = config.kCosVolts() * Math.cos(targetRadians);
         controller.setSetpoint(
                 targetRotations, ControlType.kPosition, ClosedLoopSlot.kSlot0, gravityVolts);
+    }
+
+    @Override
+    public void resetPosition(double positionRadians) {
+        double rotations = positionRadians * config.motorRotationsPerRadian();
+        encoder.setPosition(rotations);
     }
 }

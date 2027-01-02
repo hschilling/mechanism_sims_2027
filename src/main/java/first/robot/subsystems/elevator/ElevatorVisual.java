@@ -9,8 +9,6 @@ import org.wpilib.util.Color8Bit;
 
 /** Mechanism2d drawing of the elevator (visual, telemetry only). Takes the height in meters. */
 public class ElevatorVisual {
-    private static final double AT_TARGET_TOLERANCE_METERS = 0.02; // 2 cm
-
     private static final Color8Bit COLOR_MAST = new Color8Bit(Color.GRAY);
     private static final Color8Bit COLOR_MOVING = new Color8Bit(Color.DEEP_SKY_BLUE);
     private static final Color8Bit COLOR_AT_TARGET = new Color8Bit(Color.LIME_GREEN);
@@ -41,11 +39,10 @@ public class ElevatorVisual {
                         new MechanismLigament2d("TargetHeight", 0.0, 90.0, 14.0, COLOR_TARGET));
     }
 
-    public void update(double actualMeters, double targetMeters) {
+    public void update(double actualMeters, double targetMeters, boolean atTarget) {
         carriage.setLength(actualMeters);
         targetBar.setLength(targetMeters);
 
-        boolean atTarget = Math.abs(actualMeters - targetMeters) <= AT_TARGET_TOLERANCE_METERS;
         if (atTarget) {
             carriage.setColor(COLOR_AT_TARGET);
         } else {

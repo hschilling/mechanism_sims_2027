@@ -12,7 +12,6 @@ import org.wpilib.util.Color8Bit;
 public class FlywheelVisual {
     private static final double MAX_DISPLAY_RPM = 6000.0;
     private static final double MAX_BAR_HEIGHT = 2.4;
-    static final double AT_SPEED_TOLERANCE_RPM = 50.0;
 
     private static final Color8Bit COLOR_TARGET = new Color8Bit(Color.YELLOW);
     private static final Color8Bit COLOR_RAMPING = new Color8Bit(Color.DEEP_SKY_BLUE);
@@ -40,7 +39,7 @@ public class FlywheelVisual {
         MechanismRoot2d targetRoot = mech.getRoot("TargetBarRoot", 2.7, 0.3);
         targetBar =
                 targetRoot.append(
-                        new MechanismLigament2d("TargetRPM", 0.0, 90.0, 24.0, COLOR_TARGET));
+                        new MechanismLigament2d("GoalRPM", 0.0, 90.0, 24.0, COLOR_TARGET));
 
         MechanismRoot2d actualRoot = mech.getRoot("ActualBarRoot", 3.3, 0.3);
         actualBar =
@@ -48,19 +47,17 @@ public class FlywheelVisual {
                         new MechanismLigament2d("ActualRPM", 0.0, 90.0, 24.0, COLOR_RAMPING));
     }
 
-    public void update(double actualRpm, double targetRpm) {
+    public void update(double actualRpm, double goalRpm, boolean atSpeed) {
         // Update spinning spoke angle (RPM -> deg/sec -> deg per 20 ms loop)
         double degPerSec = actualRpm * 6.0;
         wheelAngleDeg = (wheelAngleDeg + degPerSec * Constants.LOOP_PERIOD_SECONDS) % 360.0;
         wheelSpoke.setAngle(wheelAngleDeg);
 
         // Update bar heights
-        targetBar.setLength(rpmToBarHeight(targetRpm));
+        targetBar.setLength(rpmToBarHeight(goalRpm));
         actualBar.setLength(rpmToBarHeight(actualRpm));
 
         // Highlight Actual bar green when up to speed
-        boolean atSpeed =
-                targetRpm > 0.0 && Math.abs(actualRpm - targetRpm) <= AT_SPEED_TOLERANCE_RPM;
         if (atSpeed) {
             actualBar.setColor(COLOR_AT_SPEED);
         } else {

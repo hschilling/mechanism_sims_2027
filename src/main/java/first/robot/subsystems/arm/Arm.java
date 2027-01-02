@@ -78,7 +78,7 @@ public class Arm extends SubsystemBase {
         Telemetry.log("Arm/AppliedVolts", states.appliedVolts);
         Telemetry.log("Arm/CurrentAmps", states.currentAmps);
 
-        visual.update(states.positionRadians, profileGoal.position);
+        visual.update(states.positionRadians, profileGoal.position, atGoal());
     }
 
     /** Runs the arm at a fixed voltage while held, then stops (pausing closed-loop control). */

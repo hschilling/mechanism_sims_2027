@@ -5,7 +5,7 @@ import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
-import first.robot.Constants.CanIDs;
+import first.robot.Constants.CanIds;
 import org.wpilib.hardware.bus.CANPort;
 
 /**
@@ -24,14 +24,14 @@ public final class SparkFollowers {
      * Creates and configures a SPARK MAX that follows {@code leader}.
      *
      * @param canPort CAN bus the follower is on
-     * @param followerCanId follower's CAN ID, or {@link CanIDs#NO_FOLLOWER} if the mechanism has
+     * @param followerCanId follower's CAN ID, or {@link CanIds#NO_FOLLOWER} if the mechanism has
      *     only one motor
      * @param leader the leader SPARK MAX (already created)
      * @param leaderConfig the leader's config. The follower copies its settings (current limit,
      *     idle mode, ...)
      * @param followerInverted true if the follower must spin OPPOSITE the leader, for example two
      *     motors facing each other on one shaft
-     * @return the follower, or null if {@code followerCanId} is {@link CanIDs#NO_FOLLOWER}
+     * @return the follower, or null if {@code followerCanId} is {@link CanIds#NO_FOLLOWER}
      */
     public static SparkMax createFollower(
             CANPort canPort,
@@ -39,7 +39,7 @@ public final class SparkFollowers {
             SparkMax leader,
             SparkMaxConfig leaderConfig,
             boolean followerInverted) {
-        if (followerCanId == CanIDs.NO_FOLLOWER) {
+        if (followerCanId == CanIds.NO_FOLLOWER) {
             return null;
         }
 

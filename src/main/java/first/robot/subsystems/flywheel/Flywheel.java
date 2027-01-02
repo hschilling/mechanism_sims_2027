@@ -12,7 +12,9 @@ import org.wpilib.telemetry.Telemetry;
 public class Flywheel extends SubsystemBase {
     private final FlywheelIO io;
     private final FlywheelIO.FlywheelIOStates states = new FlywheelIO.FlywheelIOStates();
-    private double targetRpm = 0.0;
+    private static final double AT_SPEED_TOLERANCE_RPM = 50.0;
+
+    private double goalRpm = 0.0;
     private final FlywheelVisual visual = new FlywheelVisual("Flywheel/Mechanism");
 
     public Flywheel(FlywheelIO io) {
@@ -28,9 +30,9 @@ public class Flywheel extends SubsystemBase {
         Telemetry.log("Flywheel/VelocityRPM", states.velocityRpm);
         Telemetry.log("Flywheel/AppliedVolts", states.appliedVolts);
         Telemetry.log("Flywheel/CurrentAmps", states.currentAmps);
-        Telemetry.log("Flywheel/TargetRPM", targetRpm);
+        Telemetry.log("Flywheel/GoalRPM", goalRpm);
 
-        visual.update(states.velocityRpm, targetRpm);
+        visual.update(states.velocityRpm, goalRpm, atSpeed());
     }
 
     /** Runs the flywheel at a fixed voltage while the command is active, then stops. */
@@ -40,20 +42,18 @@ public class Flywheel extends SubsystemBase {
 
     /** True when a target speed is set and the flywheel is within tolerance of it. */
     public boolean atSpeed() {
-        return targetRpm > 0.0
-                && Math.abs(states.velocityRpm - targetRpm)
-                        <= FlywheelVisual.AT_SPEED_TOLERANCE_RPM;
+        return goalRpm > 0.0 && Math.abs(states.velocityRpm - goalRpm) <= AT_SPEED_TOLERANCE_RPM;
     }
 
     /** Spins up to the target RPM and holds it while the command runs; stops when it ends. */
     public Command runVelocityCommand(double rpm) {
         return startEnd(
                 () -> {
-                    targetRpm = rpm;
+                    goalRpm = rpm;
                     io.setVelocityRpm(rpm);
                 },
                 () -> {
-                    targetRpm = 0.0;
+                    goalRpm = 0.0;
                     io.setVoltage(0.0);
                 });
     }

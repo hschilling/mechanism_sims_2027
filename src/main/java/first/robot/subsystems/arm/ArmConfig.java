@@ -1,7 +1,7 @@
 package first.robot.subsystems.arm;
 
 import com.revrobotics.spark.config.SparkMaxConfig;
-import first.robot.Constants.CanIDs;
+import first.robot.Constants.CanIds;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.util.Units;
@@ -14,7 +14,7 @@ import org.wpilib.simulation.SingleJointedArmSim;
 public record ArmConfig(
         CANPort canPort,
         int canId, // Leader motor CAN ID
-        int followerCanId, // Second motor CAN ID, or CanIDs.NO_FOLLOWER if there is only one motor
+        int followerCanId, // Second motor CAN ID, or CanIds.NO_FOLLOWER if there is only one motor
         boolean followerInverted, // true if the follower must spin OPPOSITE the leader
         DCMotor motor, // Motor type AND count: getNEO(1) with no follower, getNEO(2) with one
         double gearRatio, // Motor rotations per 1 arm rotation (e.g., 50.0 = 50:1)
@@ -64,8 +64,8 @@ public record ArmConfig(
 
         return new ArmConfig(
                 CANPort.CAN_S0,
-                CanIDs.ARM_CANID,
-                CanIDs.NO_FOLLOWER, // one motor, no follower
+                CanIds.ARM_CAN_ID,
+                CanIds.NO_FOLLOWER, // one motor, no follower
                 false,
                 DCMotor.getNEO(1), // 1 REV NEO motor
                 gearRatio,
@@ -96,13 +96,15 @@ public record ArmConfig(
         // Gravity feedforward is NOT set here (no kCos), see kCosVolts below.
         double softMin = Units.degreesToRadians(5.0);
         double softMax = Units.degreesToRadians(115.0);
-        spark.softLimit.forwardSoftLimit(softMax * motorRotPerRad).forwardSoftLimitEnabled(true);
-        spark.softLimit.reverseSoftLimit(softMin * motorRotPerRad).reverseSoftLimitEnabled(true);
+        spark.softLimit.forwardSoftLimit(softMax * motorRotPerRad);
+        spark.softLimit.forwardSoftLimitEnabled(true);
+        spark.softLimit.reverseSoftLimit(softMin * motorRotPerRad);
+        spark.softLimit.reverseSoftLimitEnabled(true);
 
         return new ArmConfig(
                 CANPort.CAN_S0,
-                CanIDs.ARM_CANID,
-                CanIDs.ARM_FOLLOWER_CANID, // second NEO follows the first
+                CanIds.ARM_CAN_ID,
+                CanIds.ARM_FOLLOWER_CAN_ID, // second NEO follows the first
                 false, // TODO: set to match how the motors are mounted
                 DCMotor.getNEO(2), // 2 NEOs!
                 gearRatio,

@@ -12,6 +12,7 @@ import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.kinematics.SwerveDriveOdometry;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import org.wpilib.math.util.Units;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.system.Timer;
 import org.wpilib.telemetry.Telemetry;
@@ -28,7 +29,7 @@ import org.wpilib.telemetry.Telemetry;
  *   Drive -> SwerveModule (x4) -> SwerveModuleIO
  *                                   (SwerveModuleIOSpark | SwerveModuleIOSparkSim
  *                                    | SwerveModuleIOWpilibSim)
- *         -> GyroIO      (GyroIOOnboardIMU | empty GyroIO in sim)
+ *         -> GyroIO      (GyroIOOnboardIMU | empty GyroIONone in sim)
  * </pre>
  *
  * Module order everywhere (arrays, kinematics): front left, front right, rear left, rear right.
@@ -42,14 +43,14 @@ public class Drive extends SubsystemBase {
     private final SwerveModule rearLeft;
     private final SwerveModule rearRight;
 
-    // The gyro. In sim BuildSubsystem passes an empty GyroIO, which reports
+    // The gyro. In sim BuildSubsystem passes an empty GyroIONone, which reports
     // connected = false, so periodic() estimates the heading from the modules.
     private final GyroIO gyroIO;
     private final GyroIO.GyroIOStates gyroStates = new GyroIO.GyroIOStates();
 
     // Raw heading from the gyro when it is connected, otherwise estimated from
     // module movement. ONLY odometry uses this. Everything else (field-relative
-    // driving, getHeading) uses getRotation(), the pose's heading, so there is one
+    // driving) uses getRotation(), the pose's heading, so there is one
     // source of truth for "which way is the robot facing" (same as 6328).
     private Rotation2d rawGyroRotation = Rotation2d.ZERO;
     private double yawRateRadPerSec = 0.0;
@@ -176,18 +177,18 @@ public class Drive extends SubsystemBase {
     /**
      * Method to drive the robot using joystick info.
      *
-     * @param xVelocity fraction of max speed (-1 to 1) (forward).
-     * @param yVelocity fraction of max speed (-1 to 1) (sideways).
-     * @param rot Angular rate of the robot. fraction of max speed (-1 to 1)
+     * @param xFraction fraction of max speed (-1 to 1) (forward).
+     * @param yFraction fraction of max speed (-1 to 1) (sideways).
+     * @param rotFraction Angular rate of the robot. fraction of max speed (-1 to 1)
      * @param fieldRelative Whether the provided x and y velocities are relative to the field.
      */
-    public void drive(double xVelocity, double yVelocity, double rot, boolean fieldRelative) {
+    public void drive(
+            double xFraction, double yFraction, double rotFraction, boolean fieldRelative) {
         // Convert the commanded velocities into the correct units for the drivetrain
-        double xVelocityDelivered = xVelocity * config.maxVelocityMetersPerSec();
-        double yVelocityDelivered = yVelocity * config.maxVelocityMetersPerSec();
-        double rotDelivered = rot * config.maxAngularVelocityRadPerSec();
-        var chassisVelocities =
-                new ChassisVelocities(xVelocityDelivered, yVelocityDelivered, rotDelivered);
+        double xMetersPerSec = xFraction * config.maxVelocityMetersPerSec();
+        double yMetersPerSec = yFraction * config.maxVelocityMetersPerSec();
+        double rotRadPerSec = rotFraction * config.maxAngularVelocityRadPerSec();
+        var chassisVelocities = new ChassisVelocities(xMetersPerSec, yMetersPerSec, rotRadPerSec);
         if (fieldRelative) {
             // Field heading from the pose, not the raw gyro (see getRotation()).
             chassisVelocities = chassisVelocities.toRobotRelative(getRotation());
@@ -212,26 +213,12 @@ public class Drive extends SubsystemBase {
         rearRight.setDesiredVelocity(new SwerveModuleVelocity(0, Rotation2d.fromDegrees(45)));
     }
 
-    /**
-     * Sets the swerve module velocities.
-     *
-     * @param desiredVelocities The desired SwerveModule velocities.
-     */
-    // public void setModuleVelocities(SwerveModuleVelocity[] desiredVelocities) {
-    //   var velocities = SwerveDriveKinematics.desaturateWheelVelocities(
-    //       desiredVelocities, config.maxVelocityMetersPerSec());
-    //   frontLeft.setDesiredVelocity(velocities[0]);
-    //   frontRight.setDesiredVelocity(velocities[1]);
-    //   rearLeft.setDesiredVelocity(velocities[2]);
-    //   rearRight.setDesiredVelocity(velocities[3]);
-    // }
-
     /** Resets the drive encoders to currently read a position of 0. */
-    public void resetEncoders() {
-        frontLeft.resetEncoders();
-        rearLeft.resetEncoders();
-        frontRight.resetEncoders();
-        rearRight.resetEncoders();
+    public void resetDrivePosition() {
+        frontLeft.resetDrivePosition();
+        rearLeft.resetDrivePosition();
+        frontRight.resetDrivePosition();
+        rearRight.resetDrivePosition();
         lastModulePositions = getModulePositions();
         odometry.resetPosition(rawGyroRotation, lastModulePositions, getPose());
     }
@@ -246,20 +233,11 @@ public class Drive extends SubsystemBase {
     }
 
     /**
-     * Returns the heading of the robot.
-     *
-     * @return the robot's heading in degrees, from -180 to 180
-     */
-    public double getHeading() {
-        return getRotation().getDegrees();
-    }
-
-    /**
      * Returns the turn rate of the robot.
      *
      * @return The turn rate of the robot, in degrees per second
      */
-    // public double getTurnRate() {
-    //   return Units.radiansToDegrees(yawRateRadPerSec);
-    // }
+    public double getTurnRate() {
+        return Units.radiansToDegrees(yawRateRadPerSec);
+    }
 }
