@@ -41,7 +41,7 @@ package first.robot.subsystems.drive;
 public interface SwerveModuleIO {
 
     /** Latest readings from the module, filled in by {@link #updateStates}. */
-    public static class SwerveModuleIOStates {
+    class SwerveModuleIOStates {
         public double drivePositionMeters = 0.0;
         public double driveVelocityMetersPerSec = 0.0;
         public double driveAppliedVolts = 0.0;
@@ -63,14 +63,14 @@ public interface SwerveModuleIO {
      * speed, and angle from {@code states}, never by asking the IO directly. Same as the arm,
      * elevator, flywheel, and gyro IO.
      */
-    public void updateStates(SwerveModuleIOStates states);
+    void updateStates(SwerveModuleIOStates states);
 
     /** Sets the drive distance reading, in meters (usually 0). */
-    public void resetDrivePosition(double positionMeters);
+    void resetDrivePosition(double positionMeters);
 
     /** Runs the drive motor closed loop at this speed, in m/s. */
-    public void setDriveVelocityMetersPerSec(double speedMetersPerSec);
+    void setDriveVelocityMetersPerSec(double speedMetersPerSec);
 
     /** Runs the turn motor closed loop to this raw angle, in radians. */
-    public void setTurnPositionRadians(double angleRadians);
+    void setTurnPositionRadians(double angleRadians);
 }

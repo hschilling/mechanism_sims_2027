@@ -89,7 +89,6 @@ public record ArmConfig(
         double armLengthMeters = 0.75;
         double armMassKg = 5.5;
         double moi = SingleJointedArmSim.estimateMOI(armLengthMeters, armMassKg);
-        double motorRotPerRad = gearRatio / (2.0 * Math.PI);
 
         SparkMaxConfig spark = new SparkMaxConfig();
         spark.inverted(true);
@@ -97,6 +96,9 @@ public record ArmConfig(
         spark.idleMode(SparkBaseConfig.IdleMode.kBrake);
         spark.closedLoop.p(0.15);
         // Gravity feedforward is NOT set here (no kCos), see kCosVolts below.
+
+        // Stop motor output automatically within 5 degrees of the hard stops
+        double motorRotPerRad = gearRatio / (2.0 * Math.PI);
         double softMin = Units.degreesToRadians(5.0);
         double softMax = Units.degreesToRadians(115.0);
         spark.softLimit.forwardSoftLimit(softMax * motorRotPerRad);

@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import first.robot.SimTestUtil;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
@@ -23,10 +22,9 @@ class FlywheelTest {
         flywheel = new Flywheel(new FlywheelIOSim(FlywheelConfig.alpha()));
     }
 
-    // Disabled on purpose: this test FOUND a problem. With alpha's config (kV only, P = 0) the sim
-    // flywheel settles at about 3052 RPM, outside the 50 RPM tolerance. It is "at speed" only from
-    // about 3.5 s to 6.75 s while passing through. Remove @Disabled after the config is fixed.
-    @Disabled("Alpha flywheel settles at ~3052 RPM for a 3000 RPM target; tuning not fixed yet")
+    // This test FOUND a problem. With kV only (P = 0) the sim flywheel settled at about 3052 RPM,
+    // outside the 50 RPM tolerance. It was "at speed" only while passing through 3000 RPM. Alpha's
+    // P gain fixed it.
     @Test
     void reachesTargetSpeedAndStaysThere() {
         Command spinUp = flywheel.runVelocityCommand(3000.0);

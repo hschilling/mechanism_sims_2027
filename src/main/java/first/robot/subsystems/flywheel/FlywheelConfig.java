@@ -27,7 +27,9 @@ public record FlywheelConfig(
 
         // Add closed-loop velocity gains to the SparkMaxConfig
         spark.closedLoop.feedForward.kV(12.0 / 5676.0);
-        spark.closedLoop.p(0.00);
+        // A small P fixes what kV alone misses. In sim, kV alone settles about 1.7% fast
+        // (3052 RPM for 3000), because the sim flywheel has no friction.
+        spark.closedLoop.p(0.0002);
 
         return new FlywheelConfig(
                 CANPort.CAN_S0, // SystemCore CAN Bus 0

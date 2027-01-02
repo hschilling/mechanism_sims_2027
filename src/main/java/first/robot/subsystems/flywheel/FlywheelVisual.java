@@ -68,7 +68,7 @@ public class FlywheelVisual {
     }
 
     private double rpmToBarHeight(double rpm) {
-        double normalized = Math.max(0.0, Math.min(rpm / MAX_DISPLAY_RPM, 1.0));
+        double normalized = Math.clamp(rpm / MAX_DISPLAY_RPM, 0.0, 1.0);
         return normalized * MAX_BAR_HEIGHT;
     }
 }

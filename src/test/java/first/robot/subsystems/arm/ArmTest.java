@@ -38,8 +38,8 @@ class ArmTest {
     }
 
     /**
-     * Regression test for bug B1 (FINAL_PASS_REVIEW.md). When the SPARK's kCos was used, the sim
-     * arm held far above its goal (62.7 deg for a 45 deg goal). It must hold every goal.
+     * Regression test for a fixed bug. When the SPARK's kCos was used, the sim arm held far above
+     * its goal (62.7 deg for a 45 deg goal). It must hold every goal.
      *
      * <p>@ParameterizedTest runs this method once per value in @ValueSource, in order. The arm
      * starts each run wherever the previous run left it.
@@ -59,8 +59,8 @@ class ArmTest {
     }
 
     /**
-     * Regression test for bug B2 (FINAL_PASS_REVIEW.md). The SPARK kept its old position setpoint
-     * while disabled, so the arm drove back to the old goal on re-enable, with no command running.
+     * Regression test for a fixed bug. The SPARK kept its old position setpoint while disabled, so
+     * the arm drove back to the old goal on re-enable, with no command running.
      */
     @Test
     void doesNotMoveAfterDisableAndReenableWithNoCommand() {

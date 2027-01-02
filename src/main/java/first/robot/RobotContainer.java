@@ -11,7 +11,6 @@ import first.robot.subsystems.elevator.Elevator;
 import first.robot.subsystems.flywheel.Flywheel;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
-import org.wpilib.command2.RunCommand;
 import org.wpilib.command2.button.CommandXboxController;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.util.Units;
@@ -36,14 +35,12 @@ public class RobotContainer {
     /** The container for the robot. Contains subsystems, OI devices, and commands. */
     public RobotContainer() {
 
-        // BuildSubsystem figures out which robot this is and builds the right
-        // subsystems.
-        SubsystemFactory buildSubsystem = new SubsystemFactory();
-        flywheel = buildSubsystem.buildFlywheel();
-
-        elevator = buildSubsystem.buildElevator();
-        arm = buildSubsystem.buildArm();
-        drive = buildSubsystem.buildDrive();
+        // SubsystemFactory figures out which robot this is and builds the right subsystems.
+        SubsystemFactory subsystemFactory = new SubsystemFactory();
+        flywheel = subsystemFactory.buildFlywheel();
+        elevator = subsystemFactory.buildElevator();
+        arm = subsystemFactory.buildArm();
+        drive = subsystemFactory.buildDrive();
 
         // Configure the trigger bindings
         configureBindings();
@@ -55,10 +52,12 @@ public class RobotContainer {
     private void configureBindings() {
         // drive
 
-        // Start button: make the direction the robot faces right now "forward" for field-relative
-        // driving. No requirement, so it does not interrupt the drive command.
+        // Menu button (called Start on older controllers): make the direction the robot faces
+        // right now "forward" for field-relative driving. No requirement, so it does not
+        // interrupt the drive command.
         driverController.menu().onTrue(Commands.runOnce(drive::zeroHeading));
-        driverController.x().onTrue(Commands.runOnce(drive::setX));
+        // Hold X: lock the wheels in an X. Requires the drive, so it pauses joystick driving.
+        driverController.x().whileTrue(drive.run(drive::setX));
 
         // flywheel
         driverController.b().whileTrue(flywheel.runVelocityCommand(3500.0));
@@ -66,32 +65,27 @@ public class RobotContainer {
         // elevator
         driverController.y().onTrue(elevator.goToHeightCommand(1.0));
 
-        // arm
-        driverController
-                .a()
-                .onTrue(
-                        arm.goToAngleCommand(
-                                Units.degreesToRadians(30.0))); // 30 deg (heavy gravity!)
+        // arm: 30 deg, close to horizontal, where gravity pulls hardest
+        driverController.a().onTrue(arm.goToAngleCommand(Units.degreesToRadians(30.0)));
     }
 
     private void defaultCommands() {
+        // The left stick drives (forward/back and sideways). The right stick's X axis turns.
+        // Stick values are negated because pushing a stick forward or left reads negative.
         drive.setDefaultCommand(
-                // The left stick controls translation of the robot.
-                // Turning is controlled by the X axis of the right stick.
-                new RunCommand(
+                drive.joystickDriveCommand(
                         () ->
-                                drive.drive(
-                                        -MathUtil.applyDeadband(
-                                                driverController.getLeftY(),
-                                                OperatorConstants.DRIVE_DEADBAND),
-                                        -MathUtil.applyDeadband(
-                                                driverController.getLeftX(),
-                                                OperatorConstants.DRIVE_DEADBAND),
-                                        -MathUtil.applyDeadband(
-                                                driverController.getRightX(),
-                                                OperatorConstants.DRIVE_DEADBAND),
-                                        true),
-                        drive));
+                                -MathUtil.applyDeadband(
+                                        driverController.getLeftY(),
+                                        OperatorConstants.DRIVE_DEADBAND),
+                        () ->
+                                -MathUtil.applyDeadband(
+                                        driverController.getLeftX(),
+                                        OperatorConstants.DRIVE_DEADBAND),
+                        () ->
+                                -MathUtil.applyDeadband(
+                                        driverController.getRightX(),
+                                        OperatorConstants.DRIVE_DEADBAND)));
     }
 
     /**

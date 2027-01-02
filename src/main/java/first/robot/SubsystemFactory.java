@@ -135,7 +135,7 @@ public class SubsystemFactory {
         // estimates the heading from the module movement.
         GyroIO gyroIO = new GyroIONone();
         if (!simulated) {
-            gyroIO = new GyroIOPigeon2();
+            gyroIO = new GyroIOPigeon2(config.gyroReversed());
         }
 
         return new Drive(

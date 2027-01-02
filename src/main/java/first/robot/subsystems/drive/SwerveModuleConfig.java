@@ -8,6 +8,11 @@ import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.util.Units;
 
+/**
+ * Per-robot values for ONE MAXSwerve module (config layer): CAN IDs, chassis angular offset,
+ * gearing, wheel size, motor models, and SPARK settings. DriveConfig holds four of these. Units:
+ * meters, radians.
+ */
 public record SwerveModuleConfig(
         CANPort canPort,
         int driveCanId,
@@ -49,11 +54,6 @@ public record SwerveModuleConfig(
         return 2.0 * Math.PI;
     }
 
-    /** Drive motor free speed in rotations per second. */
-    public double driveFreeSpeedRotationsPerSec() {
-        return driveMotor.freeSpeed / (2.0 * Math.PI);
-    }
-
     public static SwerveModuleConfig alpha(
             int driveCanId, int turnCanId, double chassisAngularOffsetRadians) {
         DCMotor driveMotor = DCMotor.getNeoVortex(1);
@@ -78,10 +78,6 @@ public record SwerveModuleConfig(
         turnConfig.idleMode(IdleMode.kBrake).smartCurrentLimit(20);
 
         turnConfig.absoluteEncoder
-                // This applies to REV Through Bore Encoder V2 (use kREV_ThroughBoreEncoder for
-                // V1): TODO. I saw this in someone's code but it doesn't seem to exist. Not sure
-                //  if it is important. Keeping it here for now
-                // .apply(EncoderPreset.kREV_ThroughBoreEncoderV2)
                 // Invert the turning encoder, since the output shaft rotates in the opposite
                 // direction of the steering motor in the MAXSwerve SwerveModule.
                 .inverted(true);

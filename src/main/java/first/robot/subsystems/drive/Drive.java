@@ -2,6 +2,8 @@ package first.robot.subsystems.drive;
 
 import first.robot.Constants;
 import java.util.Objects;
+import java.util.function.DoubleSupplier;
+import org.wpilib.command2.Command;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.math.geometry.Pose2d;
@@ -12,16 +14,14 @@ import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.kinematics.SwerveDriveOdometry;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
-import org.wpilib.math.util.Units;
 import org.wpilib.smartdashboard.Field2d;
-import org.wpilib.system.Timer;
 import org.wpilib.telemetry.Telemetry;
 
 /**
  * Swerve drive subsystem.
  *
  * <p>Drive does not know whether it is running on the real robot or in simulation.
- * BuildSubsystem.buildDrive() creates the four {@link SwerveModule}s (each wrapping a
+ * SubsystemFactory.buildDrive() creates the four {@link SwerveModule}s (each wrapping a
  * SwerveModuleIOSpark, SwerveModuleIOSparkSim, or SwerveModuleIOWpilibSim) and the {@link GyroIO},
  * and passes them in. This is the same pattern as DriveSubsystem in the team's main 2027 repo.
  *
@@ -29,7 +29,8 @@ import org.wpilib.telemetry.Telemetry;
  *   Drive -> SwerveModule (x4) -> SwerveModuleIO
  *                                   (SwerveModuleIOSpark | SwerveModuleIOSparkSim
  *                                    | SwerveModuleIOWpilibSim)
- *         -> GyroIO      (GyroIOOnboardIMU | empty GyroIONone in sim)
+ *         -> GyroIO      (GyroIOPigeon2 on the robot | empty GyroIONone in sim)
+ *                        (GyroIOOnboardIMU is a ready-to-use alternative to the Pigeon)
  * </pre>
  *
  * Module order everywhere (arrays, kinematics): front left, front right, rear left, rear right.
@@ -43,7 +44,7 @@ public class Drive extends SubsystemBase {
     private final SwerveModule rearLeft;
     private final SwerveModule rearRight;
 
-    // The gyro. In sim BuildSubsystem passes an empty GyroIONone, which reports
+    // The gyro. In sim SubsystemFactory passes an empty GyroIONone, which reports
     // connected = false, so periodic() estimates the heading from the modules.
     private final GyroIO gyroIO;
     private final GyroIO.GyroIOStates gyroStates = new GyroIO.GyroIOStates();
@@ -53,9 +54,7 @@ public class Drive extends SubsystemBase {
     // driving) uses getRotation(), the pose's heading, so there is one
     // source of truth for "which way is the robot facing" (same as 6328).
     private Rotation2d rawGyroRotation = Rotation2d.ZERO;
-    private double yawRateRadPerSec = 0.0;
     private SwerveModulePosition[] lastModulePositions;
-    private double lastTimestamp;
 
     // Odometry class for tracking robot pose
     private final SwerveDriveOdometry odometry;
@@ -63,7 +62,7 @@ public class Drive extends SubsystemBase {
     private final Field2d field2d = new Field2d();
 
     /**
-     * Creates the drive subsystem. Use BuildSubsystem.buildDrive() instead of calling this
+     * Creates the drive subsystem. Use SubsystemFactory.buildDrive() instead of calling this
      * directly.
      */
     public Drive(
@@ -84,7 +83,6 @@ public class Drive extends SubsystemBase {
         gyroIO.resetYaw();
 
         lastModulePositions = getModulePositions();
-        lastTimestamp = Timer.getTimestamp();
         odometry = new SwerveDriveOdometry(kinematics, rawGyroRotation, lastModulePositions);
 
         // Usage reporting for MAXSwerve template
@@ -103,28 +101,18 @@ public class Drive extends SubsystemBase {
         // 2. Update gyro angle
         gyroIO.updateStates(gyroStates);
         SwerveModulePosition[] modulePositions = getModulePositions();
-        double now = Timer.getTimestamp(); // seconds
-        double dt = now - lastTimestamp; // seconds
 
         if (gyroStates.connected) {
             // Use the real gyro angle
             rawGyroRotation = gyroStates.yawPosition;
-            yawRateRadPerSec = gyroStates.yawVelocityRadPerSec;
         } else {
             // No gyro (sim, or gyro failed): use the angle change from the kinematics
             // and the module position changes since the last loop.
             // toTwist2d expects module distances in meters; twist.dtheta is radians.
             Twist2d twist = kinematics.toTwist2d(lastModulePositions, modulePositions);
             rawGyroRotation = rawGyroRotation.plus(new Rotation2d(twist.dtheta));
-            // rad / seconds = rad/s. Skip the divide if dt is ~0 (avoids divide-by-zero).
-            if (dt > 1e-6) {
-                yawRateRadPerSec = twist.dtheta / dt;
-            } else {
-                yawRateRadPerSec = 0.0;
-            }
         }
         lastModulePositions = modulePositions;
-        lastTimestamp = now;
 
         // 3. Update the odometry (expects a heading and module distances in meters)
         odometry.update(rawGyroRotation, modulePositions);
@@ -205,22 +193,31 @@ public class Drive extends SubsystemBase {
         rearRight.setDesiredVelocity(swerveModuleVelocities[3]);
     }
 
+    /**
+     * Drives with joystick values while the command runs (use as the default command). Always
+     * field-relative.
+     *
+     * @param xFraction forward, fraction of max speed (-1 to 1)
+     * @param yFraction sideways (left is positive), fraction of max speed (-1 to 1)
+     * @param rotFraction rotation (counterclockwise is positive), fraction of max rate (-1 to 1)
+     */
+    public Command joystickDriveCommand(
+            DoubleSupplier xFraction, DoubleSupplier yFraction, DoubleSupplier rotFraction) {
+        return run(
+                () ->
+                        drive(
+                                xFraction.getAsDouble(),
+                                yFraction.getAsDouble(),
+                                rotFraction.getAsDouble(),
+                                true));
+    }
+
     /** Sets the wheels into an X formation to prevent movement. */
     public void setX() {
         frontLeft.setDesiredVelocity(new SwerveModuleVelocity(0, Rotation2d.fromDegrees(45)));
         frontRight.setDesiredVelocity(new SwerveModuleVelocity(0, Rotation2d.fromDegrees(-45)));
         rearLeft.setDesiredVelocity(new SwerveModuleVelocity(0, Rotation2d.fromDegrees(-45)));
         rearRight.setDesiredVelocity(new SwerveModuleVelocity(0, Rotation2d.fromDegrees(45)));
-    }
-
-    /** Resets the drive encoders to currently read a position of 0. */
-    public void resetDrivePosition() {
-        frontLeft.resetDrivePosition();
-        rearLeft.resetDrivePosition();
-        frontRight.resetDrivePosition();
-        rearRight.resetDrivePosition();
-        lastModulePositions = getModulePositions();
-        odometry.resetPosition(rawGyroRotation, lastModulePositions, getPose());
     }
 
     /**
@@ -230,14 +227,5 @@ public class Drive extends SubsystemBase {
      */
     public void zeroHeading() {
         resetOdometry(new Pose2d(getPose().getTranslation(), Rotation2d.ZERO));
-    }
-
-    /**
-     * Returns the turn rate of the robot.
-     *
-     * @return The turn rate of the robot, in degrees per second
-     */
-    public double getTurnRate() {
-        return Units.radiansToDegrees(yawRateRadPerSec);
     }
 }

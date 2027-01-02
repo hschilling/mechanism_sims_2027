@@ -46,7 +46,8 @@ public record ElevatorConfig(
         spark.smartCurrentLimit(40);
         spark.idleMode(SparkBaseConfig.IdleMode.kBrake);
 
-        spark.closedLoop.p(0.4); // this worked the well to have the velocity profiles match.
+        // P = 0.4 made the measured velocity follow the profile well in sim.
+        spark.closedLoop.p(0.4);
         spark.closedLoop.feedForward.kG(0.57);
 
         // Stop motor output automatically if we get within 5 cm of the hard stops
@@ -79,7 +80,6 @@ public record ElevatorConfig(
     public static ElevatorConfig beta() {
         double gearRatio = 12.0;
         double drumRadiusMeters = Units.inchesToMeters(1.0);
-        double motorRotPerMeter = gearRatio / (2.0 * Math.PI * drumRadiusMeters);
 
         SparkMaxConfig spark = new SparkMaxConfig();
         spark.inverted(true);
@@ -87,6 +87,9 @@ public record ElevatorConfig(
         spark.idleMode(SparkBaseConfig.IdleMode.kBrake);
         spark.closedLoop.p(0.04);
         spark.closedLoop.feedForward.kG(0.30);
+
+        // Stop motor output automatically if we get within 5 cm of the hard stops
+        double motorRotPerMeter = gearRatio / (2.0 * Math.PI * drumRadiusMeters);
         double softMin = 0.05;
         double softMax = 1.75;
         spark.softLimit.forwardSoftLimit(softMax * motorRotPerMeter);

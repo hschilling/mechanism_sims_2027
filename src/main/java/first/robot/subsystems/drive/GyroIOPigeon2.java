@@ -28,8 +28,19 @@ public class GyroIOPigeon2 implements GyroIO {
     private final Pigeon2 pigeon = new Pigeon2(CanIds.PIGEON_CAN_ID, new CANBus(CANPort.CAN_S0));
     private final StatusSignal<Angle> yaw = pigeon.getYaw();
     private final StatusSignal<AngularVelocity> yawVelocity = pigeon.getAngularVelocityZWorld();
+    private final double sign; // +1.0 normal, -1.0 if the gyro is mounted reversed
 
-    public GyroIOPigeon2() {
+    /**
+     * @param reversed true if the Pigeon is mounted so its yaw counts the wrong way
+     *     (DriveConfig.gyroReversed())
+     */
+    public GyroIOPigeon2(boolean reversed) {
+        if (reversed) {
+            sign = -1.0;
+        } else {
+            sign = 1.0;
+        }
+
         pigeon.getConfigurator().apply(new Pigeon2Configuration());
         pigeon.getConfigurator().setYaw(0.0);
         yaw.setUpdateFrequency(YAW_UPDATE_FREQUENCY_HZ);
@@ -40,8 +51,8 @@ public class GyroIOPigeon2 implements GyroIO {
     @Override
     public void updateStates(GyroIOStates states) {
         states.connected = BaseStatusSignal.refreshAll(yaw, yawVelocity).equals(StatusCode.OK);
-        states.yawPosition = Rotation2d.fromDegrees(yaw.getValueAsDouble());
-        states.yawVelocityRadPerSec = Units.degreesToRadians(yawVelocity.getValueAsDouble());
+        states.yawPosition = Rotation2d.fromDegrees(yaw.getValueAsDouble() * sign);
+        states.yawVelocityRadPerSec = Units.degreesToRadians(yawVelocity.getValueAsDouble()) * sign;
     }
 
     @Override

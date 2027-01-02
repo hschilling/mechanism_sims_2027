@@ -31,9 +31,7 @@ public class Robot extends TimedRobot {
         super(Constants.LOOP_PERIOD_SECONDS);
         DataLogManager.start(); // /u/logs on USB, else /home/systemcore/logs
         DriverStation.startDataLog(DataLogManager.getLog(), true); // DS state + joysticks
-        // Instantiate our RobotContainer. This will perform all our button bindings,
-        // and put our
-        // autonomous chooser on the dashboard.
+        // Build the subsystems and set up all the button bindings.
         robotContainer = new RobotContainer();
     }
 
@@ -46,13 +44,9 @@ public class Robot extends TimedRobot {
      */
     @Override
     public void robotPeriodic() {
-        // Runs the Scheduler. This is responsible for polling buttons, adding
-        // newly-scheduled
-        // commands, running already-scheduled commands, removing finished or
-        // interrupted commands,
-        // and running subsystem periodic() methods. This must be called from the
-        // robot's periodic
-        // block in order for anything in the Command-based framework to work.
+        // Runs the Scheduler: polls buttons, runs scheduled commands, removes finished or
+        // interrupted ones, and calls every subsystem's periodic(). Without this call,
+        // nothing in the command-based framework runs.
         CommandScheduler.getInstance().run();
     }
 

@@ -191,12 +191,12 @@ public class SwerveModuleIOWpilibSim implements SwerveModuleIO {
         // m/s / meters = wheel rad/s. This matches the PID measurement,
         // driveSim.getAngularVelocity() (wheel rad/s).
         // (The real SPARK closed loop uses motor RPM instead; that is why
-        // SwerveModuleIOSpark divides by DRIVE_ENCODER_VELOCITY_FACTOR. Don't do that
+        // SwerveModuleIOSpark divides by driveMetersPerSecPerMotorRpm. Don't do that
         // here.)
         double wheelRadPerSec = speedMetersPerSec / wheelRadiusMeters;
         driveController.setSetpoint(wheelRadPerSec);
 
-        // Feedforward in volts. DRIVE_SIM_KS is volts; DRIVE_SIM_KV is volts per
+        // Feedforward in volts. DRIVE_SIM_KS is volts; driveKv is volts per
         // (wheel rad/s).
         driveFFVolts =
                 SwerveSimConstants.DRIVE_SIM_KS * Math.signum(wheelRadPerSec)

@@ -1,6 +1,6 @@
 package first.robot.subsystems.elevator;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import first.robot.SimTestUtil;
 import org.junit.jupiter.api.BeforeAll;
@@ -21,8 +21,8 @@ class ElevatorTest {
     }
 
     /**
-     * Regression test for bug B3 (FINAL_PASS_REVIEW.md). The max height is past the soft limit, so
-     * the wait command never ended. The goal is now clamped to the soft limit, so it must end.
+     * Regression test for a fixed bug. The max height is past the soft limit, so the wait command
+     * used to never end. The goal is now clamped to the soft limit, so it must end.
      */
     @Test
     void goToMaxHeightAndWaitCommandFinishes() {
@@ -31,6 +31,6 @@ class ElevatorTest {
 
         SimTestUtil.runFor(10.0);
 
-        assertTrue(!command.isScheduled(), "goToHeightAndWaitCommand(max) never finished");
+        assertFalse(command.isScheduled(), "goToHeightAndWaitCommand(max) never finished");
     }
 }
