@@ -25,6 +25,7 @@ public record ArmConfig(
         double maxAngleRadians, // Top hard stop (e.g., 120 deg)
         double maxVelocityRadPerSec, // Motion profile max speed
         double maxAccelerationRadPerSecSq, // Motion profile max acceleration
+        double kCosVolts, // Gravity feedforward volts at horizontal (0 rad), see ArmIOSpark
         SparkMaxConfig sparkConfig) {
     /** Arm angle (radians) moved per 1 motor shaft rotation. */
     public double radiansPerMotorRotation() {
@@ -47,9 +48,8 @@ public record ArmConfig(
         spark.smartCurrentLimit(40);
 
         spark.closedLoop.p(0.02);
-        // Gravity feedforward: volts at horizontal, scaled by cos(angle) on the SPARK.
-        // kCosRatio converts motor rotations to arm rotations (0 = horizontal).
-        spark.closedLoop.feedForward.kCos(1.09).kCosRatio(1.0 / gearRatio);
+        // Gravity feedforward is NOT set here (no kCos). ArmIOSpark computes it in Java from
+        // kCosVolts below.
 
         // Stop motor output automatically within 5 degrees of the hard stops
         double motorRotPerRad = gearRatio / (2.0 * Math.PI);
@@ -72,6 +72,7 @@ public record ArmConfig(
                 Units.degreesToRadians(120.0), // 120 deg = past vertical
                 2.0, // max speed 2.0 rad/s (~115 deg/s)
                 4.0, // max acceleration 4.0 rad/s^2
+                1.09, // gravity feedforward volts at horizontal (0 deg)
                 spark);
     }
 
@@ -86,8 +87,7 @@ public record ArmConfig(
         spark.inverted(true);
         spark.smartCurrentLimit(40);
         spark.closedLoop.p(0.15);
-        // 2 NEOs at 60:1 need less voltage per motor than 1 NEO at 50:1!
-        spark.closedLoop.feedForward.kCos(0.78).kCosRatio(1.0 / gearRatio);
+        // Gravity feedforward is NOT set here (no kCos), see kCosVolts below.
         spark.softLimit
                 .forwardSoftLimit(Units.degreesToRadians(115.0) * motorRotPerRad)
                 .forwardSoftLimitEnabled(true);
@@ -109,6 +109,8 @@ public record ArmConfig(
                 Units.degreesToRadians(120.0),
                 2.0, // max speed 2.0 rad/s (~115 deg/s)
                 4.0, // max acceleration 4.0 rad/s^2
+                // 2 NEOs at 60:1 need less voltage per motor than 1 NEO at 50:1!
+                0.78, // gravity feedforward volts at horizontal (0 deg)
                 spark);
     }
 }
