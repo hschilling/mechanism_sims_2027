@@ -13,7 +13,7 @@ import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.Pigeon2Configuration;
 import com.ctre.phoenix6.hardware.Pigeon2;
-import first.robot.Constants.DriveConstants;
+import first.robot.Constants.CanIds;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.util.Units;
@@ -25,8 +25,7 @@ public class GyroIOPigeon2 implements GyroIO {
     // How often the Pigeon sends yaw, in Hz (times per second).
     private static final double YAW_UPDATE_FREQUENCY_HZ = 100.0;
 
-    private final Pigeon2 pigeon =
-            new Pigeon2(DriveConstants.PIGEON_CAN_ID, new CANBus(CANPort.CAN_S0));
+    private final Pigeon2 pigeon = new Pigeon2(CanIds.PIGEON_CAN_ID, new CANBus(CANPort.CAN_S0));
     private final StatusSignal<Angle> yaw = pigeon.getYaw();
     private final StatusSignal<AngularVelocity> yawVelocity = pigeon.getAngularVelocityZWorld();
 

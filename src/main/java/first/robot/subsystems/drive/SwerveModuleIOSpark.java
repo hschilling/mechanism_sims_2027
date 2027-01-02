@@ -13,7 +13,6 @@ import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
-import first.robot.Constants.ModuleConstants;
 
 /**
  * Real-robot implementation of {@link SwerveModuleIO} for a REV MAXSwerve module: SPARK Flex + NEO
@@ -33,12 +32,12 @@ import first.robot.Constants.ModuleConstants;
  * </ul>
  *
  * This class converts those to the {@link SwerveModuleIO} units (meters, m/s, radians) with the
- * ModuleConstants factors. This is the ONLY class where those factors belong.
+ * SwerveModuleConfig factors. This is the ONLY class where those factors belong.
  *
  * <ul>
- *   <li>DRIVE_ENCODER_POSITION_FACTOR: meters per motor rotation
- *   <li>DRIVE_ENCODER_VELOCITY_FACTOR: (m/s) per motor RPM
- *   <li>TURN_ENCODER_POSITION_FACTOR: radians per rotation (2*pi)
+ *   <li>driveMetersPerMotorRotation: meters per motor rotation
+ *   <li>driveMetersPerSecPerMotorRpm: (m/s) per motor RPM
+ *   <li>turnRadiansPerEncoderRotation: radians per rotation (2*pi)
  * </ul>
  */
 public class SwerveModuleIOSpark implements SwerveModuleIO {
@@ -49,10 +48,19 @@ public class SwerveModuleIOSpark implements SwerveModuleIO {
     private final RelativeEncoder driveEncoder;
     private final AbsoluteEncoder turnEncoder;
 
+    // Unit conversion factors from the config (see SwerveModuleConfig)
+    private final double driveMetersPerMotorRotation;
+    private final double driveMetersPerSecPerMotorRpm;
+    private final double turnRadiansPerEncoderRotation;
+
     private final SparkClosedLoopController driveClosedLoopController;
     private final SparkClosedLoopController turnClosedLoopController;
 
     public SwerveModuleIOSpark(SwerveModuleConfig config) {
+        driveMetersPerMotorRotation = config.driveMetersPerMotorRotation();
+        driveMetersPerSecPerMotorRpm = config.driveMetersPerSecPerMotorRpm();
+        turnRadiansPerEncoderRotation = config.turnRadiansPerEncoderRotation();
+
         driveSpark = new SparkFlex(config.canPort(), config.driveCanId(), MotorType.kBrushless);
         turnSpark = new SparkMax(config.canPort(), config.turnCanId(), MotorType.kBrushless);
 
@@ -95,24 +103,24 @@ public class SwerveModuleIOSpark implements SwerveModuleIO {
 
     private double getDriveEncoderPosition() {
         // motor rotations * (meters per motor rotation) = meters
-        return driveEncoder.getPosition().get() * ModuleConstants.DRIVE_ENCODER_POSITION_FACTOR;
+        return driveEncoder.getPosition().get() * driveMetersPerMotorRotation;
     }
 
     private double getDriveVelocityMetersPerSec() {
         // motor RPM * ((m/s) per motor RPM) = m/s
-        return driveEncoder.getVelocity().get() * ModuleConstants.DRIVE_ENCODER_VELOCITY_FACTOR;
+        return driveEncoder.getVelocity().get() * driveMetersPerSecPerMotorRpm;
     }
 
     private double getTurnEncoderPosition() {
         // module rotations (0 to 1) * (2*pi radians per rotation) = radians (0 to 2*pi)
-        return turnEncoder.getPosition().get() * ModuleConstants.TURN_ENCODER_POSITION_FACTOR;
+        return turnEncoder.getPosition().get() * turnRadiansPerEncoderRotation;
     }
 
     @Override
     public void resetDrivePosition(double positionMeters) {
         // meters / (meters per motor rotation) = motor rotations (what the SPARK
         // expects)
-        driveEncoder.setPosition(positionMeters / ModuleConstants.DRIVE_ENCODER_POSITION_FACTOR);
+        driveEncoder.setPosition(positionMeters / driveMetersPerMotorRotation);
     }
 
     @Override
@@ -120,8 +128,7 @@ public class SwerveModuleIOSpark implements SwerveModuleIO {
         // kVelocity setpoint is in the SPARK's native velocity unit: MOTOR RPM.
         // m/s / ((m/s) per motor RPM) = motor RPM
         driveClosedLoopController.setSetpoint(
-                speedMetersPerSec / ModuleConstants.DRIVE_ENCODER_VELOCITY_FACTOR,
-                ControlType.kVelocity);
+                speedMetersPerSec / driveMetersPerSecPerMotorRpm, ControlType.kVelocity);
     }
 
     @Override
@@ -130,6 +137,6 @@ public class SwerveModuleIOSpark implements SwerveModuleIO {
         // radians / (2*pi radians per rotation) = rotations. Negative values are OK
         // because position wrapping (0 to 1) is enabled in SwerveModuleConfig.
         turnClosedLoopController.setSetpoint(
-                angleRadians / ModuleConstants.TURN_ENCODER_POSITION_FACTOR, ControlType.kPosition);
+                angleRadians / turnRadiansPerEncoderRotation, ControlType.kPosition);
     }
 }

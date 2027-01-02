@@ -4,8 +4,6 @@
 
 package first.robot;
 
-import org.wpilib.math.system.DCMotor;
-
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide numerical or boolean
  * constants. This class should not be used for any other purpose. All constants should be declared
@@ -37,52 +35,28 @@ public final class Constants {
         public static final int FLYWHEEL_FOLLOWER_CAN_ID = 55;
         public static final int ARM_FOLLOWER_CAN_ID = 56;
 
+        // Drive modules: drive (Vortex) and turn (MAX) SPARKs. Module order: front left,
+        // front right, rear left, rear right.
+        public static final int FRONT_LEFT_DRIVE_CAN_ID = 41;
+        public static final int FRONT_LEFT_TURN_CAN_ID = 42;
+        public static final int FRONT_RIGHT_DRIVE_CAN_ID = 31;
+        public static final int FRONT_RIGHT_TURN_CAN_ID = 32;
+        public static final int REAR_LEFT_DRIVE_CAN_ID = 21;
+        public static final int REAR_LEFT_TURN_CAN_ID = 22;
+        public static final int REAR_RIGHT_DRIVE_CAN_ID = 11;
+        public static final int REAR_RIGHT_TURN_CAN_ID = 12;
+
+        // Pigeon 2 gyro (only used if GyroIOPigeon2 is used).
+        public static final int PIGEON_CAN_ID = 3;
+
         // Use this as the follower CAN ID when a mechanism has only one motor.
         public static final int NO_FOLLOWER = -1;
     }
 
-    public static final class DriveConstants {
-        // Pigeon 2 gyro CAN ID (only used if GyroIOPigeon2 is used).
-        // Everything else about the drivetrain is in DriveConfig.
-        public static final int PIGEON_CAN_ID = 3;
-    }
-
-    public static final class ModuleConstants {
-        // The MAXSwerve module can be configured with one of three pinion gears: 12T,
-        // 13T, or 14T. This changes the drive speed of the module (a pinion gear with
-        // more teeth will result in a robot that drives faster).
-        public static final int DRIVE_MOTOR_PINION_TEETH = 14;
-
-        // Calculations required for driving motor conversion factors and feed forward
-        public static final double DRIVE_MOTOR_FREE_SPEED_RPS =
-                VortexMotorConstants.FREE_SPEED_RPM / 60;
-        public static final double WHEEL_DIAMETER_METERS = 0.0762;
-        public static final double WHEEL_CIRCUMFERENCE_METERS = WHEEL_DIAMETER_METERS * Math.PI;
-        // 45 teeth on the wheel's bevel gear, 22 teeth on the first-stage spur gear, 15
-        // teeth on the bevel pinion
-        public static final double DRIVE_MOTOR_REDUCTION =
-                (45.0 * 22) / (DRIVE_MOTOR_PINION_TEETH * 15);
-
-        // SPARK encoders report native units (rotations and RPM), so these factors
-        // convert them to mechanism units.
-        // Meters per motor rotation.
-        public static final double DRIVE_ENCODER_POSITION_FACTOR =
-                WHEEL_CIRCUMFERENCE_METERS / DRIVE_MOTOR_REDUCTION;
-        // Meters per second per motor RPM.
-        public static final double DRIVE_ENCODER_VELOCITY_FACTOR =
-                DRIVE_ENCODER_POSITION_FACTOR / 60.0;
-        // Radians per rotation of the turning absolute encoder.
-        public static final double TURN_ENCODER_POSITION_FACTOR = 2 * Math.PI;
-
-        public static final class VortexMotorConstants {
-            public static final double FREE_SPEED_RPM = 6784;
-        }
-    }
-
     /**
      * Values used ONLY by the drive simulation. The real robot never reads these. The drive gear
-     * ratio and wheel size are NOT here: the sims read them from ModuleConstants, the same place
-     * the real robot does, so changing the pinion changes both.
+     * ratio, wheel size, and motor models are NOT here: the sims read them from SwerveModuleConfig,
+     * the same place the real robot does, so changing the pinion changes both.
      */
     public static final class SwerveSimConstants {
         // Which swerve module simulation to use:
@@ -112,14 +86,9 @@ public final class Constants {
         public static final double DRIVE_SIM_P = 0.05;
         public static final double DRIVE_SIM_D = 0.0;
 
-        // Drive feedforward. kS units: volts. kV units: volts per (wheel rad/s).
-        // kV is computed, so it stays right if the pinion changes:
-        // DCMotor.Kv is MOTOR rad/s per volt. Dividing by the reduction gives
-        // WHEEL rad/s per volt. Flipping it gives volts per wheel rad/s.
-        // (For the 14T pinion this is about 0.078.)
+        // Drive feedforward. kS units: volts. (kV is computed from the module config in
+        // SwerveModuleIOWpilibSim, so it stays right if the pinion or motor changes.)
         public static final double DRIVE_SIM_KS = 0.0;
-        public static final double DRIVE_SIM_KV =
-                ModuleConstants.DRIVE_MOTOR_REDUCTION / DCMotor.getNeoVortex(1).Kv;
 
         // Turn position PID. kP units: volts per radian of error.
         public static final double TURN_SIM_P = 8.0;

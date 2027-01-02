@@ -3,7 +3,6 @@ package first.robot.subsystems.drive;
 import com.revrobotics.sim.SparkFlexSim;
 import com.revrobotics.sim.SparkMaxSim;
 import first.robot.Constants;
-import first.robot.Constants.ModuleConstants;
 import first.robot.Constants.SwerveSimConstants;
 import first.robot.util.SimBattery;
 import org.wpilib.math.system.DCMotor;
@@ -55,12 +54,16 @@ public class SwerveModuleIOSparkSim extends SwerveModuleIOSpark {
     private final SparkMaxSim turnSparkSim;
     private final DCMotorSim driveSim;
     private final DCMotorSim turnSim;
+    private final double driveReduction;
+    private final double driveMetersPerMotorRotation;
 
     public SwerveModuleIOSparkSim(SwerveModuleConfig config) {
         super(config); // creates and configures the real SPARKs
 
-        DCMotor driveMotor = DCMotor.getNeoVortex(1);
-        DCMotor turnMotor = DCMotor.getNeo550(1);
+        DCMotor driveMotor = config.driveMotor();
+        DCMotor turnMotor = config.turnMotor();
+        driveReduction = config.driveReduction();
+        driveMetersPerMotorRotation = config.driveMetersPerMotorRotation();
 
         // Drive SPARK sim. Its iterate() gets motor RPM, so the plain motor model
         // is right for its current calculation.
@@ -86,7 +89,7 @@ public class SwerveModuleIOSparkSim extends SwerveModuleIOSpark {
                         Models.singleJointedArmFromPhysicalConstants(
                                 driveMotor,
                                 SwerveSimConstants.DRIVE_MOMENT_OF_INERTIA_KG_METERS_SQ,
-                                ModuleConstants.DRIVE_MOTOR_REDUCTION),
+                                driveReduction),
                         driveMotor);
         turnSim =
                 new DCMotorSim(
@@ -113,7 +116,7 @@ public class SwerveModuleIOSparkSim extends SwerveModuleIOSpark {
         driveSim.update(dt);
         // wheel rad/s -> wheel RPM -> MOTOR RPM (drive feedback is on the motor)
         double wheelRpm = Units.radiansPerSecondToRotationsPerMinute(driveSim.getAngularVelocity());
-        double driveMotorRpm = wheelRpm * ModuleConstants.DRIVE_MOTOR_REDUCTION;
+        double driveMotorRpm = wheelRpm * driveReduction;
         driveSparkSim.iterate(driveMotorRpm, busVoltage, dt);
 
         // Turn: same steps
@@ -149,8 +152,7 @@ public class SwerveModuleIOSparkSim extends SwerveModuleIOSpark {
         if (driveSparkSim != null) {
             // meters / (meters per motor rotation) = motor rotations, which is what
             // SparkSim.setPosition expects
-            driveSparkSim.setPosition(
-                    positionMeters / ModuleConstants.DRIVE_ENCODER_POSITION_FACTOR);
+            driveSparkSim.setPosition(positionMeters / driveMetersPerMotorRotation);
         }
     }
 }

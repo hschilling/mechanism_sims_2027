@@ -4,24 +4,65 @@ import com.revrobotics.spark.FeedbackSensor;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
-import first.robot.Constants.ModuleConstants;
 import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.util.Units;
 
 public record SwerveModuleConfig(
         CANPort canPort,
         int driveCanId,
         int turnCanId,
         double chassisAngularOffsetRadians,
+        int drivePinionTeeth, // MAXSwerve pinion: 12T, 13T, or 14T. More teeth = faster
+        double wheelDiameterMeters,
+        DCMotor driveMotor, // Drive motor model (used for feedforward and the sims)
+        DCMotor turnMotor, // Turn motor model (used by the sims)
         SparkFlexConfig driveConfig,
         SparkMaxConfig turnConfig) {
+    // MAXSwerve drive gearing: 45 teeth on the wheel's bevel gear, 22 teeth on the
+    // first-stage spur gear, 15 teeth on the bevel pinion.
+    private static final double WHEEL_BEVEL_TEETH = 45.0;
+    private static final double SPUR_TEETH = 22.0;
+    private static final double BEVEL_PINION_TEETH = 15.0;
+
+    /** Motor rotations per 1 wheel rotation (> 1 means the wheel turns slower). */
+    public double driveReduction() {
+        return (WHEEL_BEVEL_TEETH * SPUR_TEETH) / (drivePinionTeeth * BEVEL_PINION_TEETH);
+    }
+
+    public double wheelCircumferenceMeters() {
+        return wheelDiameterMeters * Math.PI;
+    }
+
+    /** Meters the robot moves per 1 drive motor rotation. */
+    public double driveMetersPerMotorRotation() {
+        return wheelCircumferenceMeters() / driveReduction();
+    }
+
+    /** Meters per second per 1 drive motor RPM. */
+    public double driveMetersPerSecPerMotorRpm() {
+        return driveMetersPerMotorRotation() / 60.0;
+    }
+
+    /** Radians per rotation of the turn absolute encoder (it is on the module output). */
+    public double turnRadiansPerEncoderRotation() {
+        return 2.0 * Math.PI;
+    }
+
+    /** Drive motor free speed in rotations per second. */
+    public double driveFreeSpeedRotationsPerSec() {
+        return driveMotor.freeSpeed / (2.0 * Math.PI);
+    }
 
     public static SwerveModuleConfig alpha(
             int driveCanId, int turnCanId, double chassisAngularOffsetRadians) {
-        // Use module constants to calculate the feed forward gain. The SPARK closed
+        DCMotor driveMotor = DCMotor.getNeoVortex(1);
+        DCMotor turnMotor = DCMotor.getNeo550(1);
+        // Feed forward gain from the drive motor's free speed. The SPARK closed
         // loop runs in native units (RPM), so kV is volts per motor RPM.
         double nominalVoltage = 12.0;
-        double driveVelocityFeedForward =
-                nominalVoltage / (ModuleConstants.DRIVE_MOTOR_FREE_SPEED_RPS * 60.0);
+        double freeSpeedRpm = Units.radiansPerSecondToRotationsPerMinute(driveMotor.freeSpeed);
+        double driveVelocityFeedForward = nominalVoltage / freeSpeedRpm;
 
         SparkFlexConfig driveConfig = new SparkFlexConfig();
         SparkMaxConfig turnConfig = new SparkMaxConfig();
@@ -62,6 +103,10 @@ public record SwerveModuleConfig(
                 driveCanId,
                 turnCanId,
                 chassisAngularOffsetRadians,
+                14, // pinion teeth
+                0.0762, // 3 inch wheel
+                driveMotor,
+                turnMotor,
                 driveConfig,
                 turnConfig);
     }

@@ -1,5 +1,6 @@
 package first.robot.subsystems.drive;
 
+import first.robot.Constants.CanIds;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.util.Units;
@@ -36,10 +37,18 @@ public record DriveConfig(
                 Units.inchesToMeters(22.5),
                 false,
                 // driveCanId, turnCanId, chassis angular offset (radians)
-                SwerveModuleConfig.alpha(41, 42, -Math.PI / 2),
-                SwerveModuleConfig.alpha(31, 32, 0.0),
-                SwerveModuleConfig.alpha(21, 22, Math.PI),
-                SwerveModuleConfig.alpha(11, 12, Math.PI / 2));
+                SwerveModuleConfig.alpha(
+                        CanIds.FRONT_LEFT_DRIVE_CAN_ID,
+                        CanIds.FRONT_LEFT_TURN_CAN_ID,
+                        -Math.PI / 2),
+                SwerveModuleConfig.alpha(
+                        CanIds.FRONT_RIGHT_DRIVE_CAN_ID, CanIds.FRONT_RIGHT_TURN_CAN_ID, 0.0),
+                SwerveModuleConfig.alpha(
+                        CanIds.REAR_LEFT_DRIVE_CAN_ID, CanIds.REAR_LEFT_TURN_CAN_ID, Math.PI),
+                SwerveModuleConfig.alpha(
+                        CanIds.REAR_RIGHT_DRIVE_CAN_ID,
+                        CanIds.REAR_RIGHT_TURN_CAN_ID,
+                        Math.PI / 2));
     }
 
     public static DriveConfig beta() {
